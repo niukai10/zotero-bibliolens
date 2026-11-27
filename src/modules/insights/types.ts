@@ -1,5 +1,5 @@
 /**
- * Bibliometero Insights — FROZEN CONTRACT.
+ * Bibliometero Focus Insights — FROZEN CONTRACT.
  *
  * Every view and the hub compile against these types. Do not change a signature
  * without updating doc/INSIGHTS_PLAN.md and every implementor. New optional fields
@@ -201,7 +201,7 @@ export interface ExportResult {
   text?: string;
   /** PNG bytes for kind:"png"; omitted for SVG. */
   blob?: Blob;
-  /** Filename without extension, e.g. "bibliometero-coauthorship". */
+  /** Filename without extension, e.g. "authorfocus-coauthorship". */
   suggestedName: string;
   /** "svg" | "png" */
   format: "svg" | "png";
@@ -245,16 +245,20 @@ export interface VizContext {
    * e.g. "published in 2021".
    */
   showItems?(itemIds: number[], what: string): void;
+  /** Temporarily show only this author's exact items in Zotero's item list. */
+  filterItems?(itemIds: number[], author: string): void;
   /** Drill-down: navigate to a Zotero collection by id. */
   openCollection?(collectionID: number): void;
   /** What the data is, for captions: "My Library" or "Curated set in My Library". */
   scopeLabel?(): string;
-  /** View-namespaced prefs (backed by `bibliometero.view.<id>.<key>`). */
+  /** View-namespaced prefs (backed by `authorfocus.view.<id>.<key>`). */
   prefs: VizPrefs;
   /** Write the shared status line (counts / truncation note). */
   setStatus(text: string, opts?: { warn?: boolean }): void;
   /** A topbar element a view may fill with its own controls (Top-N etc.). */
   controlsSlot: HTMLElement;
+  /** Shared filter actions, kept beside the clear action across view changes. */
+  filterControlsSlot?: HTMLElement;
   log(...args: unknown[]): void;
 }
 

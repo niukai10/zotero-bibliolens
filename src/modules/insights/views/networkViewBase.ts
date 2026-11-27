@@ -25,6 +25,8 @@ export abstract class NetworkViewBase<D> implements VizModule {
   private inner: NetworkView | null = null;
   private container: HTMLElement | null = null;
   private message: HTMLElement | null = null;
+  private filterButton: HTMLButtonElement | null = null;
+  private selectedAuthor: NetNode | null = null;
 
   /** Load the dataset for the current scope. */
   protected abstract load(ctx: VizContext): Promise<D>;
@@ -50,6 +52,23 @@ export abstract class NetworkViewBase<D> implements VizModule {
   async mount(container: HTMLElement, ctx: VizContext): Promise<void> {
     this.ctx = ctx;
     this.container = container;
+    const button = ctx.doc.createElementNS(
+      "http://www.w3.org/1999/xhtml",
+      "button",
+    ) as HTMLButtonElement;
+    button.className = "af-hub-btn af-author-filter-btn";
+    button.textContent = "Filter papers";
+    button.title =
+      "Click an author on the map, then filter the Zotero item list";
+    button.disabled = true;
+    button.addEventListener("click", () => {
+      const author = this.selectedAuthor;
+      if (author?.itemIds?.length)
+        this.ctx?.filterItems?.(author.itemIds, author.label);
+    });
+    const filterSlot = ctx.filterControlsSlot ?? ctx.controlsSlot;
+    filterSlot.insertBefore(button, filterSlot.firstChild);
+    this.filterButton = button;
     try {
       this.data = await this.load(ctx);
     } catch (e) {
@@ -69,6 +88,8 @@ export abstract class NetworkViewBase<D> implements VizModule {
     const data = this.data;
     if (!ctx || !this.container || data === null) return;
     const model = this.toModel(data);
+    this.selectedAuthor = null;
+    if (this.filterButton) this.filterButton.disabled = true;
     if (!model.nodes.length) {
       this.inner?.destroy();
       this.inner = null;
@@ -83,6 +104,13 @@ export abstract class NetworkViewBase<D> implements VizModule {
       this.inner = new NetworkView(this.id, this.label, model, {
         onSelect: (node, near) => {
           if (!this.ctx || this.data === null) return;
+          this.selectedAuthor = node?.kind === "author" ? node : null;
+          if (this.filterButton) {
+            this.filterButton.disabled = !this.selectedAuthor?.itemIds?.length;
+            this.filterButton.title = this.selectedAuthor
+              ? `Only show papers by ${this.selectedAuthor.label}`
+              : "Click an author on the map first";
+          }
           this.ctx.setStatus(
             node
               ? this.describe(node, near, this.data)
@@ -101,7 +129,7 @@ export abstract class NetworkViewBase<D> implements VizModule {
           return {
             title: t.title,
             name: t.name,
-            caption: `${scope}: ${what}. ${longDate()}. Zotero Bibliometero.`,
+            caption: `${scope}: ${what}. ${longDate()}. Zotero Bibliometero Focus.`,
           };
         },
       });
@@ -114,7 +142,7 @@ export abstract class NetworkViewBase<D> implements VizModule {
     if (!this.container || !this.ctx) return;
     if (!this.message) {
       this.message = this.ctx.doc.createElement("div");
-      this.message.className = "bm-empty";
+      this.message.className = "af-empty";
       this.container.appendChild(this.message);
     }
     this.message.textContent = text;
@@ -126,6 +154,9 @@ export abstract class NetworkViewBase<D> implements VizModule {
   }
 
   destroy(): void {
+    this.filterButton?.remove();
+    this.filterButton = null;
+    this.selectedAuthor = null;
     this.inner?.destroy();
     this.inner = null;
     this.hideMessage();

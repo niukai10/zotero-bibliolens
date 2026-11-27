@@ -1,5 +1,5 @@
-// Default preferences for Zotero Bibliometero.
-// The scaffold prepends the prefs prefix (extensions.zotero.zoterobibliometero.) to each key.
+// Default preferences for Zotero Bibliometero Focus.
+// The scaffold prepends the prefs prefix (extensions.zotero.zoteroauthorfocus.) to each key.
 
 // Insights hub.
 pref("hub.defaultView", "coauthorship");

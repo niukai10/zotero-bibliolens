@@ -1,20 +1,20 @@
 /*
- * insights.css - chrome for the Bibliometero "Insights" shell.
+ * insights.css - chrome for the Bibliometero Focus "Insights" shell.
  *
  * Injected at runtime by InsightsHub.registerWindow via a <link>. The shell now
  * lives in one of two hosts: a resizable bottom DOCK inside the library view
- * (#bibliometero-dock, the default) or a pop-out full TAB (.bm-host-tab). Both
- * render the same column: a header bar (.bm-host-header) with a HORIZONTAL nav
+ * (#authorfocus-dock, the default) or a pop-out full TAB (.af-host-tab). Both
+ * render the same column: a header bar (.af-host-header) with a HORIZONTAL nav
  * tab-strip + source toggle + export + maximize/restore, over a scrollable body
- * (.bm-host-body) holding the viewport + status line.
+ * (.af-host-body) holding the viewport + status line.
  *
- * Everything is scoped under .bm-host / #bibliometero-dock so it never leaks
+ * Everything is scoped under .af-host / #authorfocus-dock so it never leaks
  * into the rest of the Zotero UI. The concrete light/dark token sets live on
- * .bibliometero-theme-light / .bibliometero-theme-dark.
+ * .authorfocus-theme-light / .authorfocus-theme-dark.
  */
 
 /* ---- dock container (bottom dock host) ---- */
-#bibliometero-dock {
+#authorfocus-dock {
   display: flex;
   flex-direction: column;
   flex: 0 0 auto;
@@ -22,31 +22,31 @@
   box-sizing: border-box;
   overflow: hidden;
   border-top: 1px solid
-    var(--bibliometero-graph-border, rgba(128, 128, 128, 0.3));
-  background: var(--bibliometero-chart-bg, #fafafa);
-  color: var(--bibliometero-chart-fg, #222);
+    var(--authorfocus-graph-border, rgba(128, 128, 128, 0.3));
+  background: var(--authorfocus-chart-bg, #fafafa);
+  color: var(--authorfocus-chart-fg, #222);
   font: menu;
   font-size: var(--zotero-font-size, 12px);
 }
 
 /* ---- resize handle (manual pointer-drag) ---- */
-.bm-dock-handle {
+.af-dock-handle {
   flex: 0 0 auto;
   height: 6px;
   cursor: ns-resize;
-  background: var(--bibliometero-graph-border, rgba(128, 128, 128, 0.3));
+  background: var(--authorfocus-graph-border, rgba(128, 128, 128, 0.3));
   opacity: 0.5;
   transition: opacity 0.12s ease;
 }
 
-.bm-dock-handle:hover,
-.bm-dock-handle.bm-dragging {
+.af-dock-handle:hover,
+.af-dock-handle.af-dragging {
   opacity: 1;
-  background: var(--bibliometero-graph-accent, #1a73e8);
+  background: var(--authorfocus-graph-accent, #1a73e8);
 }
 
 /* ---- generic host (tab host root, shared host body/header) ---- */
-.bm-host {
+.af-host {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -57,28 +57,45 @@
   font-size: var(--zotero-font-size, 12px);
 }
 
-.bm-host.bm-host-tab {
-  background: var(--bibliometero-chart-bg, #fafafa);
-  color: var(--bibliometero-chart-fg, #222);
+.af-host.af-host-tab {
+  background: var(--authorfocus-chart-bg, #fafafa);
+  color: var(--authorfocus-chart-fg, #222);
 }
 
 /* ---- header bar (nav strip + topbar controls) ---- */
-.bm-host-header {
+.af-host-header {
   flex: 0 0 auto;
   display: flex;
-  align-items: center;
-  /* Wrap to a second row when the panel is narrow, so every view tab and
-     button stays visible (a hidden horizontal scroll hid half the views). */
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  padding: 4px 8px;
-  min-height: 32px;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
   border-bottom: 1px solid
-    var(--bibliometero-graph-border, rgba(128, 128, 128, 0.3));
+    var(--authorfocus-graph-border, rgba(128, 128, 128, 0.3));
+}
+
+.af-header-navigation,
+.af-header-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 7px 10px;
+}
+
+.af-header-navigation {
+  flex-wrap: nowrap;
+  border-bottom: 1px solid
+    var(--authorfocus-graph-border, rgba(128, 128, 128, 0.3));
+}
+
+.af-header-toolbar {
+  background: var(--authorfocus-graph-control-bg, rgba(128, 128, 128, 0.04));
 }
 
 /* ---- scrollable body (viewport + status) ---- */
-.bm-host-body {
+.af-host-body {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -87,69 +104,84 @@
 }
 
 /* ---- horizontal nav tab-strip ---- */
-.bm-nav-strip {
-  flex: 0 1 auto;
+.af-nav-strip {
+  flex: 1 1 auto;
+  min-width: 0;
   max-width: 100%;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  padding: 2px;
   align-items: center;
   gap: 2px;
 }
 
-.bm-nav-tab {
+.af-nav-tab {
+  flex: 0 0 auto;
   appearance: none;
   border: none;
   background: transparent;
   color: inherit;
   font: inherit;
-  padding: 5px 10px;
+  padding: 5px 8px;
   border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
 }
 
-.bm-nav-tab:hover {
-  background: var(--bibliometero-graph-hover, rgba(128, 128, 128, 0.15));
+.af-nav-tab:hover {
+  background: var(--authorfocus-graph-hover, rgba(128, 128, 128, 0.15));
 }
 
-.bm-nav-tab.bm-active {
-  background: var(--bibliometero-graph-accent, #1a73e8);
+.af-nav-tab.af-active {
+  background: var(--authorfocus-graph-accent, #1a73e8);
   color: #fff;
 }
 
 /* ---- per-view controls slot ---- */
-.bm-hub-controls {
+.af-hub-controls {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
   align-items: center;
   gap: 8px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
-.bm-hub-topbar-spacer {
-  flex: 1 1 auto;
-}
-
-.bm-hub-actions {
+.af-author-actions {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+
+.af-hub-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 100%;
   margin-inline-start: auto;
 }
 
 /* ---- source toggle (segmented) ---- */
-.bm-source-toggle {
+.af-source-toggle {
   display: inline-flex;
   flex: 0 0 auto;
-  border: 1px solid var(--bibliometero-graph-border, rgba(128, 128, 128, 0.4));
+  border: 1px solid var(--authorfocus-graph-border, rgba(128, 128, 128, 0.4));
   border-radius: 6px;
   overflow: hidden;
+  margin-inline-start: auto;
+  max-width: 100%;
 }
 
-.bm-seg-btn {
+.af-seg-btn {
   appearance: none;
   border: none;
-  background: var(--bibliometero-graph-control-bg, rgba(128, 128, 128, 0.08));
+  background: var(--authorfocus-graph-control-bg, rgba(128, 128, 128, 0.08));
   color: inherit;
   font: inherit;
   padding: 4px 10px;
@@ -157,53 +189,70 @@
   white-space: nowrap;
 }
 
-.bm-seg-btn + .bm-seg-btn {
+.af-seg-btn + .af-seg-btn {
   border-inline-start: 1px solid
-    var(--bibliometero-graph-border, rgba(128, 128, 128, 0.4));
+    var(--authorfocus-graph-border, rgba(128, 128, 128, 0.4));
 }
 
-.bm-seg-btn:hover {
-  background: var(--bibliometero-graph-hover, rgba(128, 128, 128, 0.18));
+.af-seg-btn:hover {
+  background: var(--authorfocus-graph-hover, rgba(128, 128, 128, 0.18));
 }
 
-.bm-seg-btn.bm-active {
-  background: var(--bibliometero-graph-accent, #1a73e8);
+.af-seg-btn.af-active {
+  background: var(--authorfocus-graph-accent, #1a73e8);
   color: #fff;
 }
 
 /* ---- generic shell buttons (export, maximize/restore) ---- */
-.bm-hub-btn {
+.af-hub-btn {
   appearance: none;
   font: inherit;
   color: inherit;
-  background: var(--bibliometero-graph-control-bg, rgba(128, 128, 128, 0.08));
-  border: 1px solid var(--bibliometero-graph-border, rgba(128, 128, 128, 0.4));
+  background: var(--authorfocus-graph-control-bg, rgba(128, 128, 128, 0.08));
+  border: 1px solid var(--authorfocus-graph-border, rgba(128, 128, 128, 0.4));
   border-radius: 5px;
-  padding: 4px 10px;
+  padding: 5px 10px;
+  min-height: 28px;
+  box-sizing: border-box;
   cursor: pointer;
   white-space: nowrap;
   flex: 0 0 auto;
 }
 
-.bm-hub-btn:hover {
-  background: var(--bibliometero-graph-hover, rgba(128, 128, 128, 0.18));
+.af-hub-btn:hover:not(:disabled) {
+  background: var(--authorfocus-graph-hover, rgba(128, 128, 128, 0.18));
+}
+
+.af-hub-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.af-author-filter-btn:not(:disabled) {
+  color: var(--authorfocus-graph-accent, #1a73e8);
+  border-color: var(--authorfocus-graph-accent, #1a73e8);
+  font-weight: 600;
+}
+
+.af-host-toggle {
+  margin-inline-start: 4px;
 }
 
 /* ---- viewport ---- */
-.bm-hub-viewport {
+.af-hub-viewport {
   position: relative;
   flex: 1 1 auto;
   min-height: 160px;
   overflow: hidden;
 }
 
-.bm-hub-viewport canvas,
-.bm-hub-viewport svg {
+.af-hub-viewport canvas,
+.af-hub-viewport svg {
   display: block;
 }
 
 /* ---- status bar ---- */
-.bm-hub-status {
+.af-hub-status {
   flex: 0 0 auto;
   padding: 4px 10px;
   font-size: 0.95em;
@@ -212,90 +261,97 @@
   max-height: 4.2em;
   overflow: hidden;
   border-top: 1px solid
-    var(--bibliometero-graph-border, rgba(128, 128, 128, 0.3));
+    var(--authorfocus-graph-border, rgba(128, 128, 128, 0.3));
 }
 
-.bm-hub-status.bm-warn {
-  color: var(--bibliometero-graph-warn, #c6701c);
+.af-hub-status.af-warn {
+  color: var(--authorfocus-graph-warn, #c6701c);
   font-weight: 600;
   opacity: 1;
 }
 
 /* ---- shared chart theme tokens (reused by every view) ---- */
-.bibliometero-theme-light {
-  --bibliometero-graph-border: rgba(0, 0, 0, 0.18);
-  --bibliometero-graph-hover: rgba(0, 0, 0, 0.07);
-  --bibliometero-graph-control-bg: rgba(0, 0, 0, 0.04);
-  --bibliometero-graph-accent: #1a73e8;
-  --bibliometero-graph-warn: #c6701c;
-  --bibliometero-graph-tip-bg: rgba(40, 40, 46, 0.94);
-  --bibliometero-chart-bg: #fafafa;
-  --bibliometero-chart-fg: #222222;
-  --bibliometero-chart-muted: #6b6b6b;
-  --bibliometero-chart-grid: rgba(0, 0, 0, 0.1);
+.authorfocus-theme-light {
+  --authorfocus-graph-border: rgba(0, 0, 0, 0.18);
+  --authorfocus-graph-hover: rgba(0, 0, 0, 0.07);
+  --authorfocus-graph-control-bg: rgba(0, 0, 0, 0.04);
+  --authorfocus-graph-accent: #1a73e8;
+  --authorfocus-graph-warn: #c6701c;
+  --authorfocus-graph-tip-bg: rgba(40, 40, 46, 0.94);
+  --authorfocus-chart-bg: #fafafa;
+  --authorfocus-chart-fg: #222222;
+  --authorfocus-chart-muted: #6b6b6b;
+  --authorfocus-chart-grid: rgba(0, 0, 0, 0.1);
   color: #222;
   background: #fafafa;
 }
 
-.bibliometero-theme-dark {
-  --bibliometero-graph-border: rgba(255, 255, 255, 0.18);
-  --bibliometero-graph-hover: rgba(255, 255, 255, 0.1);
-  --bibliometero-graph-control-bg: rgba(255, 255, 255, 0.06);
-  --bibliometero-graph-accent: #8ab4f8;
-  --bibliometero-graph-warn: #f0a85a;
-  --bibliometero-graph-tip-bg: rgba(20, 20, 24, 0.94);
-  --bibliometero-chart-bg: #1d1e22;
-  --bibliometero-chart-fg: #e6e6e6;
-  --bibliometero-chart-muted: #9a9a9a;
-  --bibliometero-chart-grid: rgba(255, 255, 255, 0.12);
+.authorfocus-theme-dark {
+  --authorfocus-graph-border: rgba(255, 255, 255, 0.18);
+  --authorfocus-graph-hover: rgba(255, 255, 255, 0.1);
+  --authorfocus-graph-control-bg: rgba(255, 255, 255, 0.06);
+  --authorfocus-graph-accent: #8ab4f8;
+  --authorfocus-graph-warn: #f0a85a;
+  --authorfocus-graph-tip-bg: rgba(20, 20, 24, 0.94);
+  --authorfocus-chart-bg: #1d1e22;
+  --authorfocus-chart-fg: #e6e6e6;
+  --authorfocus-chart-muted: #9a9a9a;
+  --authorfocus-chart-grid: rgba(255, 255, 255, 0.12);
   color: #e6e6e6;
   background: #1d1e22;
 }
 
-.bibliometero-theme-dark .bm-nav-tab.bm-active,
-.bibliometero-theme-dark .bm-seg-btn.bm-active {
+.authorfocus-theme-dark .af-nav-tab.af-active,
+.authorfocus-theme-dark .af-seg-btn.af-active {
   color: #111318;
 }
 
-.bm-nav-tab:focus-visible,
-.bm-seg-btn:focus-visible,
-.bm-hub-btn:focus-visible,
-.bm-control input:focus-visible {
-  outline: 2px solid var(--bibliometero-graph-accent, #1a73e8);
+.af-nav-tab:focus-visible,
+.af-seg-btn:focus-visible,
+.af-hub-btn:focus-visible,
+.af-control input:focus-visible {
+  outline: 2px solid var(--authorfocus-graph-accent, #1a73e8);
   outline-offset: 1px;
 }
 
 /* ---- one view activation fills the viewport ---- */
-.bm-view-host {
+.af-view-host {
   position: absolute;
   inset: 0;
 }
 
-.bm-view-controls {
+.af-view-controls {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px 12px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
-.bm-control {
+.af-control {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   white-space: nowrap;
 }
 
-.bm-control input {
+.af-control input {
   width: 4.5em;
   font: inherit;
 }
 
-.bibliometero-network-toolbar {
+.authorfocus-network-toolbar {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid
+    var(--authorfocus-graph-border, rgba(128, 128, 128, 0.3));
 }
 
 /* ---- empty / error message in place of a chart ---- */
-.bm-empty {
+.af-empty {
   position: absolute;
   inset: 0;
   display: flex;
@@ -303,30 +359,30 @@
   justify-content: center;
   padding: 24px;
   text-align: center;
-  color: var(--bibliometero-chart-muted, #6b6b6b);
+  color: var(--authorfocus-chart-muted, #6b6b6b);
   font-size: 1.1em;
   line-height: 1.5;
 }
 
 /* ---- network canvas, legend, tooltip ---- */
-.bibliometero-network-host {
+.authorfocus-network-host {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-.bibliometero-network-canvas {
+.authorfocus-network-canvas {
   display: block;
   width: 100%;
   height: 100%;
   touch-action: none;
 }
 
-.bibliometero-network-canvas.bibliometero-grabbing {
+.authorfocus-network-canvas.authorfocus-grabbing {
   cursor: grabbing;
 }
 
-.bibliometero-network-legend {
+.authorfocus-network-legend {
   position: absolute;
   top: 8px;
   left: 8px;
@@ -335,14 +391,14 @@
   overflow: hidden;
   padding: 6px 8px;
   border-radius: 6px;
-  border: 1px solid var(--bibliometero-graph-border, rgba(128, 128, 128, 0.3));
-  background: var(--bibliometero-chart-bg, #fafafa);
+  border: 1px solid var(--authorfocus-graph-border, rgba(128, 128, 128, 0.3));
+  background: var(--authorfocus-chart-bg, #fafafa);
   opacity: 0.94;
   pointer-events: none;
   line-height: 1.5;
 }
 
-.bm-legend-row {
+.af-legend-row {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -350,45 +406,45 @@
 }
 
 /* Long names end in an ellipsis instead of being cut mid-letter. */
-.bm-legend-text {
+.af-legend-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.bm-legend-dot {
+.af-legend-dot {
   flex: 0 0 auto;
   width: 9px;
   height: 9px;
   border-radius: 50%;
 }
 
-.bm-legend-note {
+.af-legend-note {
   margin-top: 2px;
-  color: var(--bibliometero-chart-muted, #6b6b6b);
+  color: var(--authorfocus-chart-muted, #6b6b6b);
 }
 
-.bibliometero-network-tooltip {
+.authorfocus-network-tooltip {
   position: absolute;
   z-index: 2;
   display: none;
   max-width: 360px;
   padding: 6px 9px;
   border-radius: 6px;
-  background: var(--bibliometero-graph-tip-bg, rgba(40, 40, 46, 0.94));
+  background: var(--authorfocus-graph-tip-bg, rgba(40, 40, 46, 0.94));
   color: #fff;
   pointer-events: none;
   line-height: 1.4;
 }
 
-.bibliometero-network-tooltip.bibliometero-show {
+.authorfocus-network-tooltip.authorfocus-show {
   display: block;
 }
 
-.bm-tip-title {
+.af-tip-title {
   font-weight: 600;
 }
 
-.bm-tip-sub {
+.af-tip-sub {
   opacity: 0.85;
 }

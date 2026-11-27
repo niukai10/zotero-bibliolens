@@ -33,7 +33,7 @@ export interface FigureText {
   title: string;
   /** e.g. "My Library, whole library, 484 items. 3 November 2026." */
   caption: string;
-  /** File name without extension, e.g. "bibliometero-pubs-per-year". */
+  /** File name without extension, e.g. "authorfocus-pubs-per-year". */
   name: string;
 }
 

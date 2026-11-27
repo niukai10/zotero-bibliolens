@@ -225,7 +225,7 @@ export class CompositionChart implements VizModule {
         fill: colors[i],
         stroke: theme.bg,
         "stroke-width": 1.5,
-        class: "bm-arc",
+        class: "af-arc",
       });
       angle = end;
       const t = svgEl(doc, "title");
@@ -261,7 +261,7 @@ export class CompositionChart implements VizModule {
     const ly0 = cy - (slices.length * rowH) / 2 + rowH / 2;
     slices.forEach((s, i) => {
       const y = ly0 + i * rowH;
-      const row = svgEl(doc, "g", { class: "bm-legend-row" });
+      const row = svgEl(doc, "g", { class: "af-legend-row" });
       row.appendChild(
         svgEl(doc, "rect", {
           x: lx,
@@ -443,8 +443,8 @@ export class CompositionChart implements VizModule {
       fmt,
       {
         title: "Item types and collections",
-        caption: `${scope}: ${this.summary()}. ${longDate()}. Zotero Bibliometero.`,
-        name: "bibliometero-composition",
+        caption: `${scope}: ${this.summary()}. ${longDate()}. Zotero Bibliometero Focus.`,
+        name: "authorfocus-composition",
       },
       (root, w, h, theme) => this.draw(root, w, h, theme, false),
     );
@@ -460,7 +460,7 @@ export class CompositionChart implements VizModule {
 
   testHooks(): Record<string, (...args: any[]) => any> {
     return {
-      arcCount: () => this.svg?.querySelectorAll(".bm-arc").length ?? 0,
+      arcCount: () => this.svg?.querySelectorAll(".af-arc").length ?? 0,
       getTooltipText: () => this.tooltip?.el.textContent ?? "",
     };
   }

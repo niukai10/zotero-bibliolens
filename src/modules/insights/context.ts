@@ -26,6 +26,7 @@ import type {
 import type { InsightsSource } from "./set/types";
 import { paletteFor, resolveTheme } from "./theme";
 import { getPrefRaw, setPrefRaw } from "../../utils/prefs";
+import { authorItemFilter } from "./itemFilter";
 
 /** What the hub must supply for a context to be built. */
 export interface ContextDeps {
@@ -36,6 +37,7 @@ export interface ContextDeps {
   statusEl: HTMLElement;
   /** Topbar slot a view may fill with its own controls. */
   controlsSlot: HTMLElement;
+  filterControlsSlot?: HTMLElement;
   /** The window's shared data cache. */
   data: VizDataAccessors;
   /** Library the panel currently shows (click-throughs go there). */
@@ -99,10 +101,11 @@ async function revealItem(
     /* fall through to library-root retry */
   }
   try {
+    await authorItemFilter(win).clear();
     await zp?.collectionsView?.selectLibrary?.(item.libraryID);
     await zp?.selectItem?.(itemId);
   } catch (e) {
-    ztoolkit.log("[Bibliometero Insights] revealItem retry failed", e);
+    ztoolkit.log("[Bibliometero Focus Insights] revealItem retry failed", e);
   }
   return item;
 }
@@ -113,13 +116,15 @@ function openItemIn(win: _ZoteroTypes.MainWindow, itemId: number): void {
     .then((item) => {
       if (item) (win as any).ZoteroPane?.viewItems?.([item]);
     })
-    .catch((e) => ztoolkit.log("[Bibliometero Insights] openItem failed", e));
+    .catch((e) =>
+      ztoolkit.log("[Bibliometero Focus Insights] openItem failed", e),
+    );
 }
 
 /** Select an item in the tree without opening its reader. */
 function selectItemIn(win: _ZoteroTypes.MainWindow, itemId: number): void {
   revealItem(win, itemId).catch((e) =>
-    ztoolkit.log("[Bibliometero Insights] selectItem failed", e),
+    ztoolkit.log("[Bibliometero Focus Insights] selectItem failed", e),
   );
 }
 
@@ -146,6 +151,7 @@ async function showItemsIn(
   const w = win as any;
   const ids = (itemIds || []).filter((n) => Number.isFinite(n));
   if (!ids.length) return 0;
+  await authorItemFilter(win).clear();
   w.Zotero_Tabs?.select?.("zotero-pane");
   const zp = w.ZoteroPane;
   try {
@@ -158,7 +164,7 @@ async function showItemsIn(
     if (typeof zp?.selectItems === "function") await zp.selectItems(ids);
     else if (typeof zp?.selectItem === "function") await zp.selectItem(ids[0]);
   } catch (e) {
-    ztoolkit.log("[Bibliometero Insights] showItems failed", e);
+    ztoolkit.log("[Bibliometero Focus Insights] showItems failed", e);
     return 0;
   }
   try {
@@ -185,7 +191,7 @@ async function openCollectionIn(
       await cv.selectByID("C" + collectionID);
     }
   } catch (e) {
-    ztoolkit.log("[Bibliometero Insights] openCollection failed", e);
+    ztoolkit.log("[Bibliometero Focus Insights] openCollection failed", e);
   }
 }
 
@@ -194,7 +200,7 @@ export function buildContext(deps: ContextDeps): VizContext {
 
   const setStatus = (text: string, opts?: { warn?: boolean }) => {
     statusEl.textContent = text || "";
-    statusEl.classList.toggle("bm-warn", !!opts?.warn);
+    statusEl.classList.toggle("af-warn", !!opts?.warn);
   };
 
   const ctx: VizContext = {
@@ -224,6 +230,21 @@ export function buildContext(deps: ContextDeps): VizContext {
         setStatus(`Selected ${n} ${noun} in the item list: ${what}.`);
       });
     },
+    filterItems(itemIds: number[], author: string) {
+      void authorItemFilter(win)
+        .apply(deps.libraryID(), itemIds, author)
+        .then((n) =>
+          setStatus(
+            `Showing only ${n} papers by ${author}. Use Clear author filter beside Filter papers to restore your view.`,
+          ),
+        )
+        .catch((e) => {
+          ztoolkit.log("[Bibliometero Focus] Filter failed", e);
+          setStatus(`Could not filter papers by ${author}: ${String(e)}`, {
+            warn: true,
+          });
+        });
+    },
     openCollection(collectionID: number) {
       void openCollectionIn(win, collectionID);
     },
@@ -239,6 +260,7 @@ export function buildContext(deps: ContextDeps): VizContext {
     prefs: makePrefs(activeId),
     setStatus,
     controlsSlot,
+    filterControlsSlot: deps.filterControlsSlot,
     log(...args: unknown[]) {
       ztoolkit.log(...args);
     },

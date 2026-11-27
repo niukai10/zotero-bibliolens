@@ -162,17 +162,17 @@ export class NetworkView implements VizModule {
     const doc = ctx.doc;
 
     const host = doc.createElement("div");
-    host.className = "bibliometero-network-host";
+    host.className = "authorfocus-network-host";
     const canvas = doc.createElement("canvas");
-    canvas.className = "bibliometero-network-canvas";
+    canvas.className = "authorfocus-network-canvas";
     canvas.setAttribute("role", "img");
     canvas.setAttribute("aria-label", this.label);
     host.appendChild(canvas);
     const legend = doc.createElement("div");
-    legend.className = "bibliometero-network-legend";
+    legend.className = "authorfocus-network-legend";
     host.appendChild(legend);
     const tooltip = doc.createElement("div");
-    tooltip.className = "bibliometero-network-tooltip";
+    tooltip.className = "authorfocus-network-tooltip";
     host.appendChild(tooltip);
     container.appendChild(host);
 
@@ -241,7 +241,7 @@ export class NetworkView implements VizModule {
     const fig = this.opts.figure?.() ?? {
       title: this.label,
       caption: "",
-      name: `bibliometero-${this.id}`,
+      name: `authorfocus-${this.id}`,
     };
     const legend = this.opts.legend?.();
     const legendW = legend && legend.entries.length ? 240 : 0;
@@ -308,7 +308,7 @@ export class NetworkView implements VizModule {
   }
 
   private figureName(): string {
-    const name = this.opts.figure?.().name ?? `bibliometero-${this.id}`;
+    const name = this.opts.figure?.().name ?? `authorfocus-${this.id}`;
     return `${name}-${isoDate()}`;
   }
 
@@ -518,9 +518,9 @@ export class NetworkView implements VizModule {
     const doc = this.ctx.doc;
     for (const e of legend.entries) {
       const row = doc.createElement("div");
-      row.className = "bm-legend-row";
+      row.className = "af-legend-row";
       const dot = doc.createElement("span");
-      dot.className = "bm-legend-dot";
+      dot.className = "af-legend-dot";
       dot.style.background =
         e.color ??
         (typeof e.group === "number" && e.group >= 0
@@ -529,13 +529,13 @@ export class NetworkView implements VizModule {
           : this.style.neutral);
       row.appendChild(dot);
       const text = doc.createElement("span");
-      text.className = "bm-legend-text";
+      text.className = "af-legend-text";
       text.textContent = e.label;
       row.appendChild(text);
       el.appendChild(row);
     }
     const note = doc.createElement("div");
-    note.className = "bm-legend-note";
+    note.className = "af-legend-note";
     note.textContent = legend.note;
     el.appendChild(note);
   }
@@ -543,11 +543,11 @@ export class NetworkView implements VizModule {
   private buildToolbar(ctx: VizContext): void {
     const doc = ctx.doc;
     const bar = doc.createElement("div");
-    bar.className = "bibliometero-network-toolbar";
+    bar.className = "authorfocus-network-toolbar";
     const mk = (label: string, title: string, onClick: () => void) => {
       const btn = doc.createElement("button");
       btn.type = "button";
-      btn.className = "bm-hub-btn";
+      btn.className = "af-hub-btn";
       btn.textContent = label;
       btn.title = title;
       btn.addEventListener("click", onClick);
@@ -678,11 +678,11 @@ export class NetworkView implements VizModule {
     this.tooltip.textContent = "";
     lines.forEach((text, i) => {
       const line = this.ctx!.doc.createElement("div");
-      line.className = i === 0 ? "bm-tip-title" : "bm-tip-sub";
+      line.className = i === 0 ? "af-tip-title" : "af-tip-sub";
       line.textContent = text;
       this.tooltip!.appendChild(line);
     });
-    this.tooltip.classList.add("bibliometero-show");
+    this.tooltip.classList.add("authorfocus-show");
     const hostW = this.host?.clientWidth || 0;
     const hostH = this.host?.clientHeight || 0;
     const tipW = this.tooltip.offsetWidth || 0;
@@ -696,7 +696,7 @@ export class NetworkView implements VizModule {
   }
 
   private hideTooltip(): void {
-    this.tooltip?.classList.remove("bibliometero-show");
+    this.tooltip?.classList.remove("authorfocus-show");
   }
 
   private onZoom(factor: number, x: number, y: number): void {

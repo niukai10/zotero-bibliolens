@@ -20,7 +20,7 @@ function extFor(result: ExportResult): string {
 }
 
 function suggestedFileName(result: ExportResult): string {
-  const base = result.suggestedName || "bibliometero-export";
+  const base = result.suggestedName || "authorfocus-export";
   return `${base}.${extFor(result)}`;
 }
 
@@ -53,7 +53,10 @@ async function pickPath(
       "chrome://zotero/content/modules/filePicker.mjs",
     ));
   } catch (e) {
-    ztoolkit.log("[Bibliometero Insights] FilePicker module unavailable", e);
+    ztoolkit.log(
+      "[Bibliometero Focus Insights] FilePicker module unavailable",
+      e,
+    );
     return undefined;
   }
 
@@ -71,7 +74,7 @@ async function pickPath(
     if (rv === fp.returnCancel) return null;
     return (fp.file as string) || null;
   } catch (e) {
-    ztoolkit.log("[Bibliometero Insights] file picker failed", e);
+    ztoolkit.log("[Bibliometero Focus Insights] file picker failed", e);
     return undefined;
   }
 }
@@ -79,7 +82,7 @@ async function pickPath(
 /** Brief success toast so the export is not silent. */
 function notifySaved(path: string): void {
   try {
-    new ztoolkit.ProgressWindow("Bibliometero", { closeTime: 4000 })
+    new ztoolkit.ProgressWindow("Bibliometero Focus", { closeTime: 4000 })
       .createLine({ text: `Saved ${path}`, type: "success" })
       .show();
   } catch {
@@ -115,7 +118,7 @@ export async function saveExport(
   if (!path.toLowerCase().endsWith(ext)) path += ext;
 
   await Zotero.File.putContentsAsync(path, data as any);
-  ztoolkit.log("[Bibliometero Insights] export written:", path);
+  ztoolkit.log("[Bibliometero Focus Insights] export written:", path);
   notifySaved(path);
   return path;
 }

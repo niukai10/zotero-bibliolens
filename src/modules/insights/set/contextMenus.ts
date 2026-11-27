@@ -2,17 +2,17 @@ import { insightsSet } from "./store";
 import { paneLibraryID } from "../data/extract";
 
 /**
- * Right-click context menus for the Insights curated set.
+ * Right-click context menus for the Bibliometero Focus curated set.
  *
  * Two injected menu items, both driven by the live selection at popup time:
  *
- *   1. ITEM menu ("#zotero-itemmenu", id "bibliometero-set-toggle"):
+ *   1. ITEM menu ("#zotero-itemmenu", id "authorfocus-set-toggle"):
  *      multi-select aware. If EVERY selected regular item is already in the set
  *      the label is "Remove from Insights" and a click removes them; otherwise
  *      the label is "Add to Insights" and a click adds the missing ones. Hidden
  *      when no regular item is selected.
  *
- *   2. COLLECTION menu ("#zotero-collectionmenu", id "bibliometero-set-collection"):
+ *   2. COLLECTION menu ("#zotero-collectionmenu", id "authorfocus-set-collection"):
  *      "Add collection to Insights". A click adds the right-clicked collection's
  *      top-level regular items to the set. Shown only for real collection rows.
  *
@@ -26,12 +26,12 @@ import { paneLibraryID } from "../data/extract";
 const ITEM_MENU_ID = "zotero-itemmenu";
 const COLLECTION_MENU_ID = "zotero-collectionmenu";
 
-const ITEM_TOGGLE_ID = "bibliometero-set-toggle";
-const COLLECTION_ADD_ID = "bibliometero-set-collection";
+const ITEM_TOGGLE_ID = "authorfocus-set-toggle";
+const COLLECTION_ADD_ID = "authorfocus-set-collection";
 
-const LABEL_ADD = "Add to Insights curated set";
-const LABEL_REMOVE = "Remove from Insights curated set";
-const LABEL_ADD_COLLECTION = "Add collection to Insights curated set";
+const LABEL_ADD = "Add to Bibliometero Focus curated set";
+const LABEL_REMOVE = "Remove from Bibliometero Focus curated set";
+const LABEL_ADD_COLLECTION = "Add collection to Bibliometero Focus curated set";
 
 type AnyWindow = Window & typeof globalThis & { ZoteroPane?: any };
 
@@ -47,7 +47,7 @@ const states = new WeakMap<Window, WindowState>();
 
 function log(...args: unknown[]): void {
   try {
-    ztoolkit.log("[Bibliometero Insights] contextMenus", ...args);
+    ztoolkit.log("[Bibliometero Focus Insights] contextMenus", ...args);
   } catch {
     /* logging must never throw */
   }

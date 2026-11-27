@@ -122,7 +122,7 @@ export class InteractionController {
     this.state = "idle";
     this.pointerId = null;
     this.candidate = null;
-    this.canvas.classList.remove("bibliometero-grabbing");
+    this.canvas.classList.remove("authorfocus-grabbing");
   }
 
   /** Convert a screen (CSS-px) point to world coordinates. */
@@ -179,7 +179,7 @@ export class InteractionController {
       const v = this.cb.getView();
       this.panStartX = v.tx;
       this.panStartY = v.ty;
-      this.canvas.classList.add("bibliometero-grabbing");
+      this.canvas.classList.add("authorfocus-grabbing");
     }
   }
 
@@ -234,7 +234,7 @@ export class InteractionController {
     }
     const prevState = this.state;
     const node = this.candidate;
-    this.canvas.classList.remove("bibliometero-grabbing");
+    this.canvas.classList.remove("authorfocus-grabbing");
 
     if (prevState === "maybeDrag" && node) {
       // Moved < threshold over a node: a CLICK (host: open or highlight).

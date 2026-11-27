@@ -62,7 +62,7 @@ export function renderRankedBars(
   opts: RankedBarsOptions,
 ): number {
   const { entries, width, height, theme, tooltip } = opts;
-  const g = svgEl(doc, "g", { class: "bm-ranked" }) as SVGGElement;
+  const g = svgEl(doc, "g", { class: "af-ranked" }) as SVGGElement;
   root.appendChild(g);
   if (!entries.length) return 0;
 
@@ -142,7 +142,7 @@ export function renderRankedBars(
       height: barH,
       rx: 2,
       fill,
-      class: "bm-bar",
+      class: "af-bar",
     });
     const rTitle = svgEl(doc, "title");
     rTitle.textContent = `${e.label}: ${e.value}`;
@@ -171,7 +171,7 @@ export function renderRankedBars(
       return out;
     };
     const show = (ev: Event) => {
-      for (const sib of g.querySelectorAll(".bm-bar")) {
+      for (const sib of g.querySelectorAll(".af-bar")) {
         (sib as SVGElement).setAttribute(
           "opacity",
           sib === rect ? "1" : "0.35",
@@ -184,7 +184,7 @@ export function renderRankedBars(
       tooltip.show(lines(), xy.x, xy.y);
     };
     const leave = () => {
-      for (const sib of g.querySelectorAll(".bm-bar")) {
+      for (const sib of g.querySelectorAll(".af-bar")) {
         (sib as SVGElement).setAttribute("opacity", "1");
       }
       tooltip.hide();

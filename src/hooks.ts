@@ -2,6 +2,7 @@ import { initLocale } from "./utils/locale";
 import { registerPrefsScripts } from "./modules/preferenceScript";
 import { createZToolkit } from "./utils/ztoolkit";
 import { InsightsHub } from "./modules/insights/hub";
+import { clearAuthorItemFilter } from "./modules/insights/itemFilter";
 import { ContextMenus } from "./modules/insights/set/contextMenus";
 import {
   init as initInsightsSet,
@@ -24,17 +25,17 @@ async function onStartup() {
   // register() also calls registerViews() to populate the view registry.
   await InsightsHub.register();
 
-  // Settings pane (Zotero Settings, Bibliometero). Zotero removes it on
+  // Settings pane (Zotero Settings, Bibliometero Focus). Zotero removes it on
   // shutdown together with the plugin.
   try {
     await Zotero.PreferencePanes.register({
       pluginID: addon.data.config.addonID,
       src: rootURI + "content/preferences.xhtml",
-      label: "Bibliometero",
+      label: "Bibliometero Focus",
       image: `chrome://${addon.data.config.addonRef}/content/icons/favicon.png`,
     });
   } catch (e) {
-    ztoolkit.log("[Bibliometero] settings pane registration failed", e);
+    ztoolkit.log("[Bibliometero Focus] settings pane registration failed", e);
   }
 
   await Promise.all(
@@ -53,6 +54,7 @@ async function onMainWindowLoad(win: _ZoteroTypes.MainWindow): Promise<void> {
 }
 
 async function onMainWindowUnload(win: _ZoteroTypes.MainWindow): Promise<void> {
+  await clearAuthorItemFilter(win);
   ContextMenus.unregisterWindow(win);
   InsightsHub.unregisterWindow(win);
   ztoolkit.unregisterAll();
@@ -60,6 +62,7 @@ async function onMainWindowUnload(win: _ZoteroTypes.MainWindow): Promise<void> {
 }
 
 async function onShutdown(): Promise<void> {
+  await Promise.all(Zotero.getMainWindows().map(clearAuthorItemFilter));
   for (const win of Zotero.getMainWindows()) {
     try {
       ContextMenus.unregisterWindow(win);

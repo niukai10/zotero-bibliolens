@@ -168,7 +168,7 @@ export function init(): void {
     notifierID = Zotero.Notifier.registerObserver(
       callback as any,
       ["item"],
-      "bibliometero-insights-set",
+      "authorfocus-insights-set",
     );
   } catch {
     notifierID = null;

@@ -149,7 +149,7 @@ export class AuthorPaperView extends NetworkViewBase<BipartiteData> {
   protected figureTitle() {
     return {
       title: "Items linked by shared authors",
-      name: "bibliometero-author-paper",
+      name: "authorfocus-author-paper",
     };
   }
 }

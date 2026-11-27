@@ -68,7 +68,10 @@ export class TabHost implements HostController {
     try {
       this.restoreHandler?.(win);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Insights] tab restore handler failed", e);
+      ztoolkit.log(
+        "[Bibliometero Focus Insights] tab restore handler failed",
+        e,
+      );
     }
   }
 
@@ -81,7 +84,7 @@ export class TabHost implements HostController {
 
     const Tabs = (win as any).Zotero_Tabs;
     if (!Tabs || typeof Tabs.add !== "function") {
-      ztoolkit.log("[Bibliometero Insights] Zotero_Tabs.add unavailable");
+      ztoolkit.log("[Bibliometero Focus Insights] Zotero_Tabs.add unavailable");
       return null;
     }
 
@@ -99,14 +102,14 @@ export class TabHost implements HostController {
     try {
       result = Tabs.add({
         type: TAB_TYPE(),
-        title: "Insights",
+        title: "Bibliometero Focus",
         select: true,
         // Zotero 9 reads tab.data.icon during select(); omitting throws.
         data: { icon: "" },
         onClose: () => this.onTabClosed(win),
       } as any);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Insights] Tabs.add failed", e);
+      ztoolkit.log("[Bibliometero Focus Insights] Tabs.add failed", e);
       return null;
     }
 
@@ -123,9 +126,9 @@ export class TabHost implements HostController {
 
     // The tab container is a plain box; build a column with a header bar and a
     // scrollable body so the shell mounts identically to the dock.
-    const root = xhtml(doc, "div", "bm-host bm-host-tab");
-    const header = xhtml(doc, "div", "bm-host-header");
-    const body = xhtml(doc, "div", "bm-host-body");
+    const root = xhtml(doc, "div", "af-host af-host-tab");
+    const header = xhtml(doc, "div", "af-host-header");
+    const body = xhtml(doc, "div", "af-host-body");
     root.appendChild(header);
     root.appendChild(body);
     container.appendChild(root);
@@ -163,7 +166,10 @@ export class TabHost implements HostController {
     try {
       this.closedHandler?.(win);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Insights] tab closed handler failed", e);
+      ztoolkit.log(
+        "[Bibliometero Focus Insights] tab closed handler failed",
+        e,
+      );
     }
   }
 

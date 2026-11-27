@@ -4,7 +4,7 @@
  * Single source of truth for: reading the `hub.theme` pref (auto/light/dark),
  * resolving "auto" against the window's prefers-color-scheme, mapping a concrete
  * mode to a ThemeInfo token set (shared by every view), and toggling the
- * `.bibliometero-theme-light` / `.bibliometero-theme-dark` modifier class on a
+ * `.authorfocus-theme-light` / `.authorfocus-theme-dark` modifier class on a
  * root element. A small attach helper wires a matchMedia listener so the hub can
  * repaint when the OS theme flips while on "auto".
  */
@@ -75,8 +75,8 @@ export function resolveTheme(win: _ZoteroTypes.MainWindow): ThemeMode {
 
 /** Toggle the theme modifier class on a root element. */
 export function applyThemeClass(root: HTMLElement, mode: ThemeMode): void {
-  root.classList.toggle("bibliometero-theme-dark", mode === "dark");
-  root.classList.toggle("bibliometero-theme-light", mode === "light");
+  root.classList.toggle("authorfocus-theme-dark", mode === "dark");
+  root.classList.toggle("authorfocus-theme-light", mode === "light");
 }
 
 /** Token set for a concrete mode. Views read this via ctx.theme(). */

@@ -120,7 +120,7 @@ export class CoauthorshipView extends NetworkViewBase<CoAuthorshipData> {
   protected figureTitle() {
     return {
       title: "Co-authorship network",
-      name: "bibliometero-coauthorship",
+      name: "authorfocus-coauthorship",
     };
   }
 }

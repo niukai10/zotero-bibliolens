@@ -1,5 +1,5 @@
 /**
- * hub.ts - the Bibliometero "Insights" hub.
+ * hub.ts - the Bibliometero Focus "Insights" hub.
  *
  * Owns the chart/histogram toolbar button, the Insights SHELL (a horizontal nav
  * tab-strip + a topbar with source toggle, Export PNG/SVG and Maximize/Restore,
@@ -23,6 +23,7 @@ import type { VizContext, VizModule } from "./types";
 import { VizRegistry } from "./registry";
 import { registerViews, viewTooltip } from "./views";
 import { buildContext } from "./context";
+import { authorItemFilter, clearAuthorItemFilter } from "./itemFilter";
 import {
   attachThemeWatcher,
   applyThemeClass,
@@ -38,8 +39,8 @@ import { insightsSet } from "./set/store";
 import { paneLibraryID } from "./data/extract";
 import { createDataAccessors, type DataAccessors } from "./data";
 
-const BUTTON_ID = "bibliometero-insights-button";
-const CSS_LINK_ID = "bibliometero-insights-css";
+const BUTTON_ID = "authorfocus-insights-button";
+const CSS_LINK_ID = "authorfocus-insights-css";
 const DATA_DEBOUNCE_MS = 250;
 const CSS_VERSION = Date.now();
 
@@ -66,6 +67,9 @@ interface WinState {
   navStrip: HTMLElement | null;
   navButtons: Map<string, HTMLButtonElement>;
   controlsSlot: HTMLElement | null;
+  filterControlsSlot: HTMLElement | null;
+  clearFilterButton: HTMLButtonElement | null;
+  filterUnsub: (() => void) | null;
   exportButtons: HTMLElement[];
   sourceLibraryBtn: HTMLButtonElement | null;
   sourceSetBtn: HTMLButtonElement | null;
@@ -143,7 +147,11 @@ export const InsightsHub = (() => {
           Zotero.Prefs.registerObserver(`${prefix}.${key}`, fn, true) as any,
         );
       } catch (e) {
-        ztoolkit.log("[Bibliometero Insights] pref observer failed", key, e);
+        ztoolkit.log(
+          "[Bibliometero Focus Insights] pref observer failed",
+          key,
+          e,
+        );
       }
     };
     watch("hub.theme", () => {
@@ -189,7 +197,7 @@ export const InsightsHub = (() => {
         try {
           onNotify(event, type, ids || []);
         } catch (e) {
-          ztoolkit.log("[Bibliometero Insights] notify error", e);
+          ztoolkit.log("[Bibliometero Focus Insights] notify error", e);
         }
       },
     };
@@ -197,10 +205,13 @@ export const InsightsHub = (() => {
       notifierID = Zotero.Notifier.registerObserver(
         callback as any,
         ["item", "collection", "collection-item", "tab"],
-        "bibliometero-insights",
+        "authorfocus-insights",
       );
     } catch (e) {
-      ztoolkit.log("[Bibliometero Insights] notifier registration failed", e);
+      ztoolkit.log(
+        "[Bibliometero Focus Insights] notifier registration failed",
+        e,
+      );
     }
   }
 
@@ -277,6 +288,9 @@ export const InsightsHub = (() => {
       navStrip: null,
       navButtons: new Map(),
       controlsSlot: null,
+      filterControlsSlot: null,
+      clearFilterButton: null,
+      filterUnsub: null,
       exportButtons: [],
       sourceLibraryBtn: null,
       sourceSetBtn: null,
@@ -369,9 +383,9 @@ export const InsightsHub = (() => {
 
     const btn = doc.createXULElement("toolbarbutton") as any;
     btn.id = BUTTON_ID;
-    btn.setAttribute("class", "zotero-tb-button bibliometero-insights-button");
-    btn.setAttribute("tooltiptext", "Insights");
-    btn.setAttribute("aria-label", "Insights");
+    btn.setAttribute("class", "zotero-tb-button authorfocus-insights-button");
+    btn.setAttribute("tooltiptext", "Bibliometero Focus");
+    btn.setAttribute("aria-label", "Bibliometero Focus");
     btn.style.listStyleImage = svgDataUri(HISTOGRAM_SVG);
     btn.addEventListener("command", () => toggleDock(win));
 
@@ -421,7 +435,7 @@ export const InsightsHub = (() => {
   function openIn(st: WinState, host: HostController, viewId?: string): void {
     const mount = host.open(st.win);
     if (!mount) {
-      ztoolkit.log("[Bibliometero Insights] host open returned no mount");
+      ztoolkit.log("[Bibliometero Focus Insights] host open returned no mount");
       return;
     }
     st.host = host;
@@ -430,6 +444,7 @@ export const InsightsHub = (() => {
 
   /** Tear the shell down but leave the host chrome to its own close(). */
   function closeShell(st: WinState): void {
+    clearAuthorItemFilter(st.win);
     const host = st.host;
     destroyActive(st);
     detachObservers(st);
@@ -449,6 +464,8 @@ export const InsightsHub = (() => {
     st.navStrip = null;
     st.navButtons.clear();
     st.controlsSlot = null;
+    st.filterControlsSlot = null;
+    st.clearFilterButton = null;
     st.exportButtons = [];
     st.sourceLibraryBtn = null;
     st.sourceSetBtn = null;
@@ -458,6 +475,7 @@ export const InsightsHub = (() => {
   }
 
   function onTabClosed(win: _ZoteroTypes.MainWindow): void {
+    clearAuthorItemFilter(win);
     const st = states.get(win);
     if (!st) return;
     // The tab host already dropped its chrome; just drop our shell + state so
@@ -491,7 +509,7 @@ export const InsightsHub = (() => {
       (win as any).Zotero_Tabs?.select?.("zotero-pane");
     } catch (e) {
       ztoolkit.log(
-        "[Bibliometero Insights] could not select the library tab",
+        "[Bibliometero Focus Insights] could not select the library tab",
         e,
       );
     }
@@ -516,9 +534,8 @@ export const InsightsHub = (() => {
   }
 
   /**
-   * Build the shell into the host's header + body. The header gets the
-   * horizontal nav tab-strip (left) and the source toggle + export + host
-   * toggle (right). The body gets the viewport + status line.
+   * Two header rows: views and data source, then view controls and actions.
+   * The body gets the viewport and status line.
    */
   function buildShell(
     st: WinState,
@@ -540,14 +557,39 @@ export const InsightsHub = (() => {
     st.root = root;
     applyThemeClass(root, resolveTheme(st.win));
 
+    const navigation = el(doc, "div", "af-header-navigation");
+    const toolbar = el(doc, "div", "af-header-toolbar");
+    toolbar.setAttribute("role", "group");
+    toolbar.setAttribute("aria-label", "View controls and export");
+    header.append(navigation, toolbar);
+
     // ---- header: nav tab-strip (left) ----
-    const navStrip = el(doc, "div", "bm-nav-strip");
+    const navStrip = el(doc, "div", "af-nav-strip");
     navStrip.setAttribute("role", "tablist");
     navStrip.setAttribute("aria-label", "Insights views");
+    navStrip.setAttribute("title", "Scroll horizontally to see more views");
+    navStrip.tabIndex = 0;
+    navStrip.addEventListener(
+      "wheel",
+      (event: WheelEvent) => {
+        if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY))
+          return;
+        const before = navStrip.scrollLeft;
+        const scale =
+          event.deltaMode === 1
+            ? 16
+            : event.deltaMode === 2
+              ? navStrip.clientWidth
+              : 1;
+        navStrip.scrollLeft += event.deltaY * scale;
+        if (navStrip.scrollLeft !== before) event.preventDefault();
+      },
+      { passive: false },
+    );
     st.navStrip = navStrip;
     st.navButtons.clear();
     for (const entry of VizRegistry.list()) {
-      const btn = el(doc, "button", "bm-nav-tab") as HTMLButtonElement;
+      const btn = el(doc, "button", "af-nav-tab") as HTMLButtonElement;
       btn.setAttribute("data-view-id", entry.id);
       btn.setAttribute("role", "tab");
       btn.setAttribute("title", viewTooltip(entry.id) || entry.label);
@@ -556,35 +598,67 @@ export const InsightsHub = (() => {
       navStrip.appendChild(btn);
       st.navButtons.set(entry.id, btn);
     }
-    header.appendChild(navStrip);
+    navigation.appendChild(navStrip);
+
+    const filterActions = el(doc, "div", "af-author-actions");
+    filterActions.setAttribute("role", "group");
+    filterActions.setAttribute("aria-label", "Author paper filter");
+    const clearFilter = el(
+      doc,
+      "button",
+      "af-hub-btn af-clear-filter-btn",
+      "Clear author filter",
+    ) as HTMLButtonElement;
+    clearFilter.disabled = true;
+    clearFilter.title =
+      "Clear the author filter and restore your previous item list";
+    clearFilter.addEventListener("click", () => {
+      void authorItemFilter(st.win)
+        .clear()
+        .then(() => {
+          if (st.statusEl)
+            st.statusEl.textContent =
+              "Author filter cleared. Your previous item list has been restored.";
+        })
+        .catch((error) => {
+          ztoolkit.log("[Bibliometero Focus] Clear filter failed", error);
+          if (st.statusEl) {
+            st.statusEl.textContent =
+              "Could not restore the previous item list. Try selecting your collection again.";
+            st.statusEl.classList.add("af-warn");
+          }
+        });
+    });
+    filterActions.appendChild(clearFilter);
+    st.filterControlsSlot = filterActions;
+    st.clearFilterButton = clearFilter;
+    toolbar.appendChild(filterActions);
 
     // ---- header: per-view controls slot ----
-    const controlsSlot = el(doc, "div", "bm-hub-controls");
+    const controlsSlot = el(doc, "div", "af-hub-controls");
     st.controlsSlot = controlsSlot;
-    header.appendChild(controlsSlot);
+    toolbar.appendChild(controlsSlot);
 
-    const spacer = el(doc, "div", "bm-hub-topbar-spacer");
-    header.appendChild(spacer);
-
-    // Source, export and maximize stay together, so when the header wraps
-    // on a narrow panel they move to the next row as one group.
-    const actions = el(doc, "div", "bm-hub-actions");
-    header.appendChild(actions);
+    // Export and host actions remain separate from the active view's controls.
+    const actions = el(doc, "div", "af-hub-actions");
+    toolbar.appendChild(actions);
 
     // ---- header: source toggle (segmented) ----
-    const sourceWrap = el(doc, "div", "bm-source-toggle");
+    const sourceWrap = el(doc, "div", "af-source-toggle");
+    sourceWrap.setAttribute("role", "group");
+    sourceWrap.setAttribute("aria-label", "Data source");
     const srcLib = el(
       doc,
       "button",
-      "bm-seg-btn",
+      "af-seg-btn",
       "Whole library",
     ) as HTMLButtonElement;
     srcLib.addEventListener("click", () => onSourceChange(st, "library"));
-    const srcSet = el(doc, "button", "bm-seg-btn") as HTMLButtonElement;
+    const srcSet = el(doc, "button", "af-seg-btn") as HTMLButtonElement;
     srcSet.addEventListener("click", () => onSourceChange(st, "set"));
     sourceWrap.appendChild(srcLib);
     sourceWrap.appendChild(srcSet);
-    actions.appendChild(sourceWrap);
+    navigation.appendChild(sourceWrap);
     st.sourceLibraryBtn = srcLib;
     st.sourceSetBtn = srcSet;
     updateSourceUI(st);
@@ -593,7 +667,7 @@ export const InsightsHub = (() => {
     const exportPng = el(
       doc,
       "button",
-      "bm-hub-btn bm-hub-export",
+      "af-hub-btn af-hub-export",
       "Export PNG",
     ) as HTMLButtonElement;
     exportPng.addEventListener("click", () => void doExport(st, "png"));
@@ -602,7 +676,7 @@ export const InsightsHub = (() => {
     const exportSvg = el(
       doc,
       "button",
-      "bm-hub-btn bm-hub-export",
+      "af-hub-btn af-hub-export",
       "Export SVG",
     ) as HTMLButtonElement;
     exportSvg.addEventListener("click", () => void doExport(st, "svg"));
@@ -614,7 +688,7 @@ export const InsightsHub = (() => {
     const hostToggle = el(
       doc,
       "button",
-      "bm-hub-btn bm-host-toggle",
+      "af-hub-btn af-host-toggle",
       isTab ? "Restore" : "Maximize",
     ) as HTMLButtonElement;
     hostToggle.setAttribute(
@@ -629,16 +703,25 @@ export const InsightsHub = (() => {
     st.hostToggleBtn = hostToggle;
 
     // ---- body: viewport + status ----
-    const viewport = el(doc, "div", "bm-hub-viewport");
+    const viewport = el(doc, "div", "af-hub-viewport");
     st.viewport = viewport;
     body.appendChild(viewport);
 
-    const status = el(doc, "div", "bm-hub-status");
+    const status = el(doc, "div", "af-hub-status");
     st.statusEl = status;
     body.appendChild(status);
 
     attachObservers(st);
     void activate(st, viewId);
+  }
+
+  function updateFilterUI(st: WinState): void {
+    const active = authorItemFilter(st.win).isActive;
+    if (st.clearFilterButton) st.clearFilterButton.disabled = !active;
+    if (st.filterControlsSlot) {
+      st.filterControlsSlot.style.display =
+        st.current?.kind === "network" || active ? "" : "none";
+    }
   }
 
   // ---- source toggle --------------------------------------------------
@@ -679,7 +762,7 @@ export const InsightsHub = (() => {
   function updateSourceUI(st: WinState): void {
     const cur = source();
     if (st.sourceLibraryBtn) {
-      st.sourceLibraryBtn.classList.toggle("bm-active", cur === "library");
+      st.sourceLibraryBtn.classList.toggle("af-active", cur === "library");
     }
     if (st.sourceLibraryBtn) {
       let name = "this library";
@@ -693,7 +776,7 @@ export const InsightsHub = (() => {
     if (st.sourceSetBtn) {
       st.sourceSetBtn.title = "Only the items you added to the curated set";
       st.sourceSetBtn.textContent = `Curated set (${curatedCount(st)})`;
-      st.sourceSetBtn.classList.toggle("bm-active", cur === "set");
+      st.sourceSetBtn.classList.toggle("af-active", cur === "set");
     }
   }
 
@@ -709,20 +792,21 @@ export const InsightsHub = (() => {
     st.viewport.textContent = "";
     st.controlsSlot.textContent = "";
     st.statusEl.textContent = "";
-    st.statusEl.classList.remove("bm-warn");
+    st.statusEl.classList.remove("af-warn");
 
     const mod = VizRegistry.create(id);
     if (!mod) return;
     const token = ++st.activation;
     st.current = mod;
+    updateFilterUI(st);
     st.activeId = id;
     st.libraryID = currentLibraryID(st);
 
     // Fresh containers per activation: a mount that resolves after the user
     // has moved on writes into detached nodes, never into the live panel.
     const doc = st.win.document;
-    const viewHost = el(doc, "div", "bm-view-host");
-    const controlsHost = el(doc, "div", "bm-view-controls");
+    const viewHost = el(doc, "div", "af-view-host");
+    const controlsHost = el(doc, "div", "af-view-controls");
     st.viewport.appendChild(viewHost);
     st.controlsSlot.appendChild(controlsHost);
     st.viewHost = viewHost;
@@ -730,8 +814,9 @@ export const InsightsHub = (() => {
 
     for (const [vid, btn] of st.navButtons) {
       const on = vid === id;
-      btn.classList.toggle("bm-active", on);
+      btn.classList.toggle("af-active", on);
       btn.setAttribute("aria-selected", on ? "true" : "false");
+      if (on) btn.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
 
     // Export only makes sense for drawn views; hide it for the "manage" Set view.
@@ -742,6 +827,7 @@ export const InsightsHub = (() => {
       activeId: id,
       statusEl: st.statusEl,
       controlsSlot: controlsHost,
+      filterControlsSlot: st.filterControlsSlot ?? undefined,
       data: dataFor(st),
       libraryID: () => currentLibraryID(st),
     });
@@ -750,11 +836,11 @@ export const InsightsHub = (() => {
     try {
       await mod.mount(viewHost, ctx);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Insights] view mount failed", id, e);
+      ztoolkit.log("[Bibliometero Focus Insights] view mount failed", id, e);
       if (token === st.activation && st.statusEl) {
         st.statusEl.textContent =
           "This view could not be drawn. Switch views or reopen the panel to try again.";
-        st.statusEl.classList.add("bm-warn");
+        st.statusEl.classList.add("af-warn");
       }
     }
     if (token !== st.activation) {
@@ -784,7 +870,7 @@ export const InsightsHub = (() => {
       try {
         st.current.destroy();
       } catch (e) {
-        ztoolkit.log("[Bibliometero Insights] view destroy failed", e);
+        ztoolkit.log("[Bibliometero Focus Insights] view destroy failed", e);
       }
       st.current = null;
     }
@@ -801,7 +887,7 @@ export const InsightsHub = (() => {
     const say = (text: string, warn = false) => {
       if (!st.statusEl) return;
       st.statusEl.textContent = text;
-      st.statusEl.classList.toggle("bm-warn", warn);
+      st.statusEl.classList.toggle("af-warn", warn);
     };
     try {
       const result =
@@ -811,7 +897,7 @@ export const InsightsHub = (() => {
       const path = await saveExport(st.win, result);
       if (path) say(`Saved ${fmt.toUpperCase()} to ${path}`);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Insights] export failed", fmt, e);
+      ztoolkit.log("[Bibliometero Focus Insights] export failed", fmt, e);
       say(`Export failed: ${e instanceof Error ? e.message : String(e)}`, true);
     }
   }
@@ -819,6 +905,9 @@ export const InsightsHub = (() => {
   // ---- observers ------------------------------------------------------
 
   function attachObservers(st: WinState): void {
+    st.filterUnsub = authorItemFilter(st.win).subscribe(() =>
+      updateFilterUI(st),
+    );
     try {
       const ROCtor = (st.win as any).ResizeObserver as
         | (new (cb: () => void) => ResizeObserver)
@@ -837,7 +926,7 @@ export const InsightsHub = (() => {
       try {
         st.current?.onThemeChange?.();
       } catch (e) {
-        ztoolkit.log("[Bibliometero Insights] onThemeChange failed", e);
+        ztoolkit.log("[Bibliometero Focus Insights] onThemeChange failed", e);
       }
     });
 
@@ -852,7 +941,10 @@ export const InsightsHub = (() => {
           try {
             st.current?.onDataChange?.();
           } catch (e) {
-            ztoolkit.log("[Bibliometero Insights] set onDataChange failed", e);
+            ztoolkit.log(
+              "[Bibliometero Focus Insights] set onDataChange failed",
+              e,
+            );
           }
         }
       });
@@ -877,11 +969,13 @@ export const InsightsHub = (() => {
       onSelect.addListener(fn);
       st.selectUnsub = () => onSelect.removeListener?.(fn);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Insights] library listener failed", e);
+      ztoolkit.log("[Bibliometero Focus Insights] library listener failed", e);
     }
   }
 
   function detachObservers(st: WinState): void {
+    st.filterUnsub?.();
+    st.filterUnsub = null;
     if (st.selectUnsub) {
       try {
         st.selectUnsub();
@@ -921,7 +1015,7 @@ export const InsightsHub = (() => {
     try {
       st.current.onResize?.(w, h);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Insights] onResize failed", e);
+      ztoolkit.log("[Bibliometero Focus Insights] onResize failed", e);
     }
   }
 
@@ -961,7 +1055,7 @@ export const InsightsHub = (() => {
           updateSourceUI(st);
           st.current?.onDataChange?.();
         } catch (e) {
-          ztoolkit.log("[Bibliometero Insights] onDataChange failed", e);
+          ztoolkit.log("[Bibliometero Focus Insights] onDataChange failed", e);
         }
       }
     }, DATA_DEBOUNCE_MS);
@@ -970,6 +1064,7 @@ export const InsightsHub = (() => {
   // ---- teardown -------------------------------------------------------
 
   function teardownState(st: WinState): void {
+    clearAuthorItemFilter(st.win);
     st.destroyed = true;
     const host = st.host;
     destroyActive(st);
@@ -1027,7 +1122,7 @@ export const InsightsHub = (() => {
       if (hooks.dispatchPointer) return hooks.dispatchPointer(...args);
       // Charts are plain SVG: hovering means pointer events on the first mark.
       if (args[0] !== "hover" || !st?.viewport) return;
-      const mark = st.viewport.querySelector(".bm-bar, .bm-year-bar, .bm-arc");
+      const mark = st.viewport.querySelector(".af-bar, .af-year-bar, .af-arc");
       if (!mark) return;
       const r = (mark as Element).getBoundingClientRect();
       const init = {

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Zotero Bibliometero are documented in this file.
+Changes to Zotero Bibliometero Focus and the original Bibliometero are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -9,18 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Filter papers shows only the selected author’s exact items in Zotero. Clear author filter restores the previous collection, search, tags, selection and scroll position.
+- Zotero Bibliometero Focus uses a separate plugin ID, preferences, menus, window elements and styles so it can coexist with Bibliometero.
 - The README and the website now show real screenshots of every view, with the question each view answers and how to read it.
 - The author and paper map lists "Item with no date" in its legend when some items have no year.
 
 ### Changed
 
+- Clear author filter now sits beside Filter papers in the toolbar and is enabled only while filtering. It remains available when switching views; the item-list banner shows only the author and paper count.
+- The author filter button is labelled Filter papers to save toolbar space; its tooltip still names the selected author.
+- The panel header groups view tabs and data source above a separate controls row, with author filtering and map tools on the left and export and maximize actions on the right. View tabs stay on one horizontally scrollable line; other controls wrap in narrow panels, and unavailable filter actions appear dimmed.
 - Network maps spread out to fill wide panels and keep clear of the legend, instead of forming a round cluster in the middle.
 - Chart axes end close to the largest value (for example at 15 for a maximum of 12, not at 20).
 - The item-types donut can grow larger in tall panels.
 
 ### Fixed
 
-- On narrow panels the view names wrap to a second row instead of hiding behind a scroll, so every view stays reachable.
+- The install manifest includes the required HTTPS update URL. The fork’s separate plugin ID prevents upstream updates from replacing it.
+- On narrow panels, view names stay on one scrollable line with scrollbar, trackpad and mouse-wheel access; switching views reveals the selected tab.
 - The source, export and restore buttons stay together when the panel header wraps.
 - One author written in several ways (compound surnames split differently, with or without "de", "da" or "van", or shortened) now counts as one person.
 - Restore always returns to the library tab, not to an open PDF.

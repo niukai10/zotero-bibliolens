@@ -260,7 +260,7 @@ export class SetView implements VizModule {
     hint.textContent =
       "A curated set is a hand-picked group of items that every view can focus on. " +
       "Select items in your library and click Add current selection, or right-click " +
-      "items or a collection and choose Add to Insights curated set.";
+      "items or a collection and choose Add to Bibliometero Focus curated set.";
     hint.style.fontSize = "12px";
     hint.style.lineHeight = "1.5";
     hint.style.maxWidth = "360px";
@@ -476,7 +476,7 @@ export class SetView implements VizModule {
   async exportSVG(): Promise<ExportResult> {
     return {
       text: "<svg xmlns='http://www.w3.org/2000/svg'/>",
-      suggestedName: "bibliometero-set",
+      suggestedName: "authorfocus-set",
       format: "svg",
     };
   }
@@ -485,7 +485,7 @@ export class SetView implements VizModule {
     // Management view: no raster export. Return a 1x1 transparent PNG so the
     // interface is satisfied without crashing (the hub hides export for "manage").
     const blob = new Blob([new Uint8Array(0)], { type: "image/png" });
-    return { blob, suggestedName: "bibliometero-set", format: "png" };
+    return { blob, suggestedName: "authorfocus-set", format: "png" };
   }
 
   testHooks(): Record<string, (...args: any[]) => any> {

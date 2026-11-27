@@ -1,14 +1,14 @@
 {
-  "name": "zotero-bibliometero",
+  "name": "zotero-bibliometero-focus",
   "type": "module",
   "version": "0.0.3",
-  "description": "An Insights panel for Zotero with six interactive library visualizations: co-authorship and author/paper networks, publications per year, top sources, top authors, and type/collection composition. PNG/SVG export. Dependency-free.",
+  "description": "Independent Bibliometero fork with exact author paper filtering and interactive library visualizations.",
   "config": {
-    "addonName": "Zotero Bibliometero",
-    "addonID": "zotero-bibliometero@jose.local",
-    "addonRef": "zoterobibliometero",
-    "addonInstance": "ZoteroBibliometero",
-    "prefsPrefix": "extensions.zotero.zoterobibliometero"
+    "addonName": "Zotero Bibliometero Focus",
+    "addonID": "zotero-author-focus@cncl.local",
+    "addonRef": "zoteroauthorfocus",
+    "addonInstance": "ZoteroAuthorFocus",
+    "prefsPrefix": "extensions.zotero.zoteroauthorfocus"
   },
   "repository": {
     "type": "git",

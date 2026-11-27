@@ -188,7 +188,7 @@ export class PubYearsChart implements VizModule {
       }),
     );
 
-    const g = svgEl(doc, "g", { class: "bm-bars" }) as SVGGElement;
+    const g = svgEl(doc, "g", { class: "af-bars" }) as SVGGElement;
     root.appendChild(g);
     bars.forEach((b, idx) => {
       const isNone = b.year === null;
@@ -204,7 +204,7 @@ export class PubYearsChart implements VizModule {
         rx: Math.min(2, barW / 3),
         fill: isNone ? theme.muted : theme.accent,
         "fill-opacity": b.partial ? 0.45 : 1,
-        class: "bm-year-bar",
+        class: "af-year-bar",
       });
       const title = svgEl(doc, "title");
       title.textContent = `${b.label}: ${b.count} item${b.count === 1 ? "" : "s"}`;
@@ -232,7 +232,7 @@ export class PubYearsChart implements VizModule {
 
       if (!interactive) return;
       const onShow = (ev: Event) => {
-        for (const sib of g.querySelectorAll(".bm-year-bar")) {
+        for (const sib of g.querySelectorAll(".af-year-bar")) {
           (sib as SVGElement).setAttribute(
             "opacity",
             sib === rect ? "1" : "0.35",
@@ -262,7 +262,7 @@ export class PubYearsChart implements VizModule {
       rect.addEventListener("pointerenter", onShow);
       rect.addEventListener("pointermove", onShow);
       rect.addEventListener("pointerleave", () => {
-        for (const sib of g.querySelectorAll(".bm-year-bar")) {
+        for (const sib of g.querySelectorAll(".af-year-bar")) {
           (sib as SVGElement).setAttribute("opacity", "1");
         }
         this.tooltip?.hide();
@@ -336,8 +336,8 @@ export class PubYearsChart implements VizModule {
       fmt,
       {
         title: "Publications per year",
-        caption: `${scope}: ${this.summary()}. ${longDate()}. Zotero Bibliometero.`,
-        name: "bibliometero-publications-per-year",
+        caption: `${scope}: ${this.summary()}. ${longDate()}. Zotero Bibliometero Focus.`,
+        name: "authorfocus-publications-per-year",
       },
       (root, w, h, theme) => this.draw(root, w, h, theme, false),
     );
@@ -353,7 +353,7 @@ export class PubYearsChart implements VizModule {
 
   testHooks(): Record<string, (...args: any[]) => any> {
     return {
-      barCount: () => this.svg?.querySelectorAll(".bm-year-bar").length ?? 0,
+      barCount: () => this.svg?.querySelectorAll(".af-year-bar").length ?? 0,
       getTooltipText: () => this.tooltip?.el.textContent ?? "",
     };
   }

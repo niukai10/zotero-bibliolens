@@ -36,7 +36,6 @@ const viewsIndex = read("src/modules/insights/views/index.ts");
 const contextMenus = read("src/modules/insights/set/contextMenus.ts");
 
 const REPO = "https://github.com/josesiqueira/zotero-bibliometero";
-const XPI_URL = `${REPO}/releases/latest/download/zotero-bibliometero.xpi`;
 const PAGES_URL = "https://josesiqueira.github.io/zotero-bibliometero/";
 const BADGE_JSON =
   "https://raw.githubusercontent.com/josesiqueira/zotero-bibliometero/master/.github/badges/downloads.json";
@@ -474,7 +473,7 @@ function renderSite() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zotero Bibliometero</title>
+<title>Zotero Bibliometero Focus</title>
 <meta name="description" content="${esc(pkg.description)}">
 <link rel="icon" href="icon-small.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -487,7 +486,7 @@ function renderSite() {
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="./"><img src="icon-small.svg" alt="" width="26" height="26">Bibliometero</a>
+  <a class="brand" href="./"><img src="icon-small.svg" alt="" width="26" height="26">Bibliometero Focus</a>
   <nav aria-label="Sections">
     <a href="#views">Views</a>
     <a href="#panel">The panel</a>
@@ -500,11 +499,11 @@ function renderSite() {
 <main id="main">
 <section class="hero">
   <div class="hero-text">
-    <h1>Zotero Bibliometero</h1>
+    <h1>Zotero Bibliometero Focus</h1>
     <p class="lede">${esc(content.tagline)}</p>
     <p>${esc(content.intro)}</p>
     <p class="actions">
-      <a class="button primary" href="${XPI_URL}">Download version ${esc(pkg.version)}</a>
+      <a class="button primary" href="#install">Build and install</a>
       <a class="button" href="#install">How to install</a>
     </p>
     <p class="meta" id="downloads" hidden></p>
@@ -567,7 +566,7 @@ ${install}
 </section>
 </main>
 <footer class="foot">
-  <p>Zotero Bibliometero ${esc(pkg.version)} is free software under the <a href="${REPO}/blob/master/LICENSE">AGPL-3.0-or-later</a> license.
+  <p>Zotero Bibliometero Focus ${esc(pkg.version)} is free software under the <a href="${REPO}/blob/master/LICENSE">AGPL-3.0-or-later</a> license.
   <a href="${REPO}">Source code</a>, <a href="${REPO}/issues">report a problem</a>.</p>
   <p>Zotero is a project of the Corporation for Digital Scholarship. This plugin is independent of it.</p>
 </footer>

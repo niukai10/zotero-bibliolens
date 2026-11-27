@@ -28,7 +28,7 @@ export function renderValueAxis(
   theme: ThemeInfo,
   opts?: { grid?: boolean; format?: (v: number) => string },
 ): SVGGElement {
-  const g = svgEl(doc, "g", { class: "bm-axis bm-axis-y" }) as SVGGElement;
+  const g = svgEl(doc, "g", { class: "af-axis af-axis-y" }) as SVGGElement;
   const grid = opts?.grid !== false;
   const fmt = opts?.format ?? ((v: number) => String(v));
   const x0 = area.left;
@@ -85,7 +85,7 @@ export function renderBandAxis(
   theme: ThemeInfo,
   opts?: { rotate?: boolean; everyNth?: number },
 ): SVGGElement {
-  const g = svgEl(doc, "g", { class: "bm-axis bm-axis-x" }) as SVGGElement;
+  const g = svgEl(doc, "g", { class: "af-axis af-axis-x" }) as SVGGElement;
   const yBase = area.top + area.height;
   const rotate = opts?.rotate === true;
   const everyNth = Math.max(1, opts?.everyNth ?? 1);

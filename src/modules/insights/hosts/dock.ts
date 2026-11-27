@@ -8,7 +8,7 @@
  *      #zotero-items-pane   (items toolbar + list; normally the only flexing child)
  *
  * We set #zotero-items-pane to flex:1 (so it shrinks), then append a thin resize
- * handle (manual pointer-drag) and a #bibliometero-dock vbox (remembered height)
+ * handle (manual pointer-drag) and a #authorfocus-dock vbox (remembered height)
  * holding a header bar + a scrollable body. This follows the VS Code terminal
  * model: the list stays visible above, the dock content scrolls when squeezed.
  *
@@ -22,8 +22,8 @@ import { getPrefRaw, setPrefRaw } from "../../../utils/prefs";
 
 const CONTAINER_ID = "zotero-items-pane-container";
 const ITEMS_PANE_ID = "zotero-items-pane";
-const DOCK_ID = "bibliometero-dock";
-const HANDLE_ID = "bibliometero-dock-handle";
+const DOCK_ID = "authorfocus-dock";
+const HANDLE_ID = "authorfocus-dock-handle";
 
 const DEFAULT_HEIGHT = 340;
 const MIN_DOCK = 120;
@@ -106,7 +106,10 @@ export class DockHost implements HostController {
     try {
       this.maximizeHandler?.(win);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Insights] dock maximize handler failed", e);
+      ztoolkit.log(
+        "[Bibliometero Focus Insights] dock maximize handler failed",
+        e,
+      );
     }
   }
 
@@ -123,7 +126,7 @@ export class DockHost implements HostController {
     const itemsPane = doc.getElementById(ITEMS_PANE_ID) as HTMLElement | null;
     if (!container || !itemsPane) {
       ztoolkit.log(
-        "[Bibliometero Insights] dock target not found",
+        "[Bibliometero Focus Insights] dock target not found",
         CONTAINER_ID,
         ITEMS_PANE_ID,
       );
@@ -153,7 +156,7 @@ export class DockHost implements HostController {
       itemsPane.style.minHeight = `${MIN_LIST}px`;
 
       // Resize handle (manual pointer-drag).
-      const handle = htmlEl(doc, "div", "bm-dock-handle");
+      const handle = htmlEl(doc, "div", "af-dock-handle");
       handle.id = HANDLE_ID;
       handle.setAttribute("role", "separator");
       handle.setAttribute("aria-orientation", "horizontal");
@@ -165,7 +168,7 @@ export class DockHost implements HostController {
       st.handle = handle;
 
       // Dock container (XUL vbox so it lives happily among XUL siblings).
-      const dock = xulEl(doc, "vbox", "bm-dock");
+      const dock = xulEl(doc, "vbox", "af-dock");
       dock.id = DOCK_ID;
       // The saved height may come from a taller window: keep the list usable.
       const room = (container.clientHeight || 0) - MIN_LIST - 6;
@@ -175,8 +178,8 @@ export class DockHost implements HostController {
       dock.style.minHeight = `${MIN_DOCK}px`;
       st.dock = dock;
 
-      const header = htmlEl(doc, "div", "bm-host-header");
-      const body = htmlEl(doc, "div", "bm-host-body");
+      const header = htmlEl(doc, "div", "af-host-header");
+      const body = htmlEl(doc, "div", "af-host-body");
       dock.appendChild(header);
       dock.appendChild(body);
       st.header = header;
@@ -187,7 +190,7 @@ export class DockHost implements HostController {
 
       this.wireDrag(st);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Insights] dock open failed", e);
+      ztoolkit.log("[Bibliometero Focus Insights] dock open failed", e);
       this.close(win);
       return null;
     }
@@ -231,7 +234,7 @@ export class DockHost implements HostController {
       } catch {
         /* ignore */
       }
-      handle.classList.remove("bm-dragging");
+      handle.classList.remove("af-dragging");
       // Persist the final height.
       try {
         const h = Math.round(dock.getBoundingClientRect().height || 0);
@@ -252,7 +255,7 @@ export class DockHost implements HostController {
           startHeight,
         };
         handle.setPointerCapture?.(e.pointerId);
-        handle.classList.add("bm-dragging");
+        handle.classList.add("af-dragging");
         e.preventDefault();
       } catch {
         /* ignore */

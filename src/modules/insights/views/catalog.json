@@ -14,7 +14,8 @@
         "Node size shows items, line width shows shared items. Labels are drawn biggest first and skipped where they would overlap.",
         "Click an author to highlight their co-authors and list them in the status line; double-click to select their items in your library.",
         "Items with more than 25 authors count toward each author but add no links, so large consortium papers do not swamp the map.",
-        "Drag a node to pin it, pan the map, zoom with the mouse wheel. Fit, Re-layout and Release pins are in the header."
+        "Drag a node to pin it, pan the map, zoom with the mouse wheel. Fit, Re-layout and Release pins are in the header.",
+        "Click an author, then choose Filter papers to show just their items in the Zotero item list. Clear author filter beside Filter papers restores your previous view; the map keeps its original scope."
       ],
       "image": "coauthorship"
     },
@@ -29,7 +30,8 @@
         "Shows repeat authors (2+ items, raised automatically on big libraries) and the items they wrote; items without a repeat author are left out and counted in the status line.",
         "Items are labelled by first author and year and coloured by publication year; the full title is in the tooltip.",
         "Click an item to select it in your library, double-click to open it. Click an author to highlight their items, double-click to select them.",
-        "On a curated set every author is shown, so you can see exactly who connects the items you picked."
+        "On a curated set every author is shown, so you can see exactly who connects the items you picked.",
+        "Click an author, then choose Filter papers to show just their items in the Zotero item list. Clear author filter beside Filter papers restores your previous view; the map keeps its original scope."
       ],
       "image": "author-paper"
     },

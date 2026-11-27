@@ -1,4 +1,4 @@
-pref-title = Zotero Bibliometero
+pref-title = Zotero Bibliometero Focus
 
 pref-group-insights = Insights
 pref-insights-defaultView = Default view

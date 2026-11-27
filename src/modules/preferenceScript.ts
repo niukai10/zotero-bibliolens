@@ -1,5 +1,5 @@
 /**
- * Called when the Bibliometero preference pane loads.
+ * Called when the Bibliometero Focus preference pane loads.
  *
  * All controls in preferences.xhtml bind directly to their prefs via the
  * `preference="<key>"` attribute (the scaffold prefixes the keys found in

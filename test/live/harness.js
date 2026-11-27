@@ -1,5 +1,5 @@
 /*
- * Zotero Bibliometero — live test harness.
+ * Zotero Bibliometero Focus — live test harness.
  *
  * Runs INSIDE the running Zotero chrome process against the installed plugin.
  * Execute the entire contents of this file via the MCP bridge
@@ -7,7 +7,7 @@
  *
  * It exercises the live, UI-observable behaviour of the Insights hub and its 6
  * views through the read-only test hooks the hub exposes at
- *   Zotero.ZoteroBibliometero.data.test
+ *   Zotero.ZoteroAuthorFocus.data.test
  *     getActiveView() -> string view id
  *     switchView(id) -> Promise<void>
  *     getNodePositions() -> Array<{ id, x, y, kind, itemId? }>
@@ -82,8 +82,8 @@ if (Zotero.uiReadyPromise) {
   } catch (e) {}
 }
 
-const ID = "zotero-bibliometero@jose.local";
-const inst = Zotero.ZoteroBibliometero;
+const ID = "zotero-author-focus@cncl.local";
+const inst = Zotero.ZoteroAuthorFocus;
 
 const VIEWS = [
   "coauthorship",
@@ -106,7 +106,7 @@ const CHART_VIEWS = [
  * ------------------------------------------------------------------------- */
 
 check("plugin instance present", () => {
-  assert(inst && typeof inst === "object", "Zotero.ZoteroBibliometero missing");
+  assert(inst && typeof inst === "object", "Zotero.ZoteroAuthorFocus missing");
   return typeof inst;
 });
 check("initialized + alive", () => {
@@ -146,15 +146,15 @@ const doc = win.document;
  * ------------------------------------------------------------------------- */
 
 check("insights toolbar button in DOM", () => {
-  const btn = doc.querySelector("#bibliometero-insights-button");
-  assert(btn && btn.nodeType === 1, "#bibliometero-insights-button not found");
+  const btn = doc.querySelector("#authorfocus-insights-button");
+  assert(btn && btn.nodeType === 1, "#authorfocus-insights-button not found");
   return "button present";
 });
 
 // SCREENSHOT CHECKPOINT: full main window before opening the Insights tab.
 
 await acheck("opening the Insights panel", async () => {
-  const btn = doc.querySelector("#bibliometero-insights-button");
+  const btn = doc.querySelector("#authorfocus-insights-button");
   assert(btn, "no toolbar button to click");
   win.Zotero_Tabs.select("zotero-pane");
   // The button toggles: only click when the panel is closed.
@@ -374,8 +374,8 @@ for (const id of CHART_VIEWS) {
     await waitFor(() => test.getActiveView() === id, 6000, 150);
     await sleep(200);
     // Hover near the left third of the plot where the first/longest bar sits.
-    const container = doc.querySelector("#bibliometero-insights-button")
-      ? doc.querySelector(".bibliometero-view, [class*='bibliometero']")
+    const container = doc.querySelector("#authorfocus-insights-button")
+      ? doc.querySelector(".authorfocus-view, [class*='authorfocus']")
       : null;
     let hx = 120;
     let hy = 120;
@@ -471,7 +471,7 @@ for (const id of VIEWS) {
 await acheck("bar click selects exactly the items it counts", async () => {
   await test.switchView("top-authors");
   await sleep(500);
-  const bar = doc.querySelector(".bm-view-host .bm-bar");
+  const bar = doc.querySelector(".af-view-host .af-bar");
   assert(bar, "no bar to click");
   const expected = Number(
     /: (\d+)$/.exec(bar.querySelector("title").textContent)[1],
@@ -501,7 +501,7 @@ await acheck("selecting another library refreshes the panel", async () => {
   if (!groups.length) return "no group library (skipped)";
   await test.switchView("composition");
   await sleep(400);
-  const status = () => doc.querySelector(".bm-hub-status").textContent;
+  const status = () => doc.querySelector(".af-hub-status").textContent;
   const before = status();
   await win.ZoteroPane.collectionsView.selectLibrary(groups[0].libraryID);
   const changed = await waitFor(() => status() !== before, 5000, 150);
@@ -519,7 +519,7 @@ await acheck(
     await test.switchView("coauthorship");
     await sleep(400);
     const canvases = () =>
-      doc.querySelectorAll(".bibliometero-network-canvas").length;
+      doc.querySelectorAll(".authorfocus-network-canvas").length;
     test.maximize();
     await waitFor(() => test.getHostKind() === "tab", 4000, 100);
     await sleep(800);
@@ -548,15 +548,15 @@ await acheck("PNG figures are 2400 x 1440", async () => {
 
 check("Settings pane registered", () => {
   const ok = Zotero.PreferencePanes.pluginPanes.some((p) => p.pluginID === ID);
-  assert(ok, "no Bibliometero pane in Zotero Settings");
+  assert(ok, "no Bibliometero Focus pane in Zotero Settings");
   return "registered";
 });
 
 /* ---------------------------------------------------------------------------
- * 8. Final console error scan (bibliometero-relevant errors only).
+ * 8. Final console error scan (authorfocus-relevant errors only).
  * ------------------------------------------------------------------------- */
 
-check("no bibliometero errors in console", () => {
+check("no authorfocus errors in console", () => {
   let lines = [];
   try {
     const msgs = Zotero.getErrors ? Zotero.getErrors(true) : [];
@@ -565,11 +565,11 @@ check("no bibliometero errors in console", () => {
     return "console scan unavailable (skipped)";
   }
   const relevant = lines.filter(
-    (l) => /bibliometero/i.test(l) && /error|exception|typeerror/i.test(l),
+    (l) => /authorfocus/i.test(l) && /error|exception|typeerror/i.test(l),
   );
   assert(
     relevant.length === 0,
-    "bibliometero errors: " + relevant.slice(0, 3).join(" | "),
+    "authorfocus errors: " + relevant.slice(0, 3).join(" | "),
   );
   return relevant.length === 0 ? "clean" : relevant.length + " errors";
 });

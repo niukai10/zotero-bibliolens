@@ -70,7 +70,7 @@ export abstract class RankedChart implements VizModule {
     if (!this.ctx) return;
     const doc = this.ctx.doc;
     const wrap = doc.createElement("label");
-    wrap.className = "bm-control";
+    wrap.className = "af-control";
     wrap.textContent = "Show top ";
     const input = doc.createElement("input");
     input.type = "number";
@@ -206,8 +206,8 @@ export abstract class RankedChart implements VizModule {
       fmt,
       {
         title: this.label,
-        caption: `${scope}: ${this.data?.summary ?? ""}. ${longDate()}. Zotero Bibliometero.`,
-        name: `bibliometero-${this.id}`,
+        caption: `${scope}: ${this.data?.summary ?? ""}. ${longDate()}. Zotero Bibliometero Focus.`,
+        name: `authorfocus-${this.id}`,
       },
       (root, w, h, theme) => {
         this.draw(root, w, h, theme, false);
@@ -225,7 +225,7 @@ export abstract class RankedChart implements VizModule {
 
   testHooks(): Record<string, (...args: any[]) => any> {
     return {
-      barCount: () => this.svg?.querySelectorAll(".bm-bar").length ?? 0,
+      barCount: () => this.svg?.querySelectorAll(".af-bar").length ?? 0,
       getTooltipText: () => this.tooltip?.el.textContent ?? "",
     };
   }
