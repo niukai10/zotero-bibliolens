@@ -20,10 +20,14 @@ describe("installable independent plugin manifest", function () {
     const url = new URL(updateURL);
     assert.equal(url.protocol, "https:");
     assert.equal(url.hostname, "github.com");
+    assert.equal(
+      url.pathname,
+      "/niukai10/zotero-bibliolens/releases/download/release/update.json",
+    );
   });
 
   it("keeps the independent plugin ID and requested name", function () {
-    assert.equal(pkg.config.addonName, "Zotero Bibliometero Focus");
+    assert.equal(pkg.config.addonName, "Zotero BiblioLens");
     assert.equal(pkg.config.addonID, "zotero-author-focus@cncl.local");
     assert.notEqual(pkg.config.addonID, "zotero-bibliometero@jose.local");
   });

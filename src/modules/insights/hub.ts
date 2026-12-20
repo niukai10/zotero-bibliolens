@@ -1,5 +1,5 @@
 /**
- * hub.ts - the Bibliometero Focus "Insights" hub.
+ * hub.ts - the BiblioLens "Insights" hub.
  *
  * Owns the chart/histogram toolbar button, the Insights SHELL (a horizontal nav
  * tab-strip + a topbar with source toggle, Export PNG/SVG and Maximize/Restore,
@@ -147,11 +147,7 @@ export const InsightsHub = (() => {
           Zotero.Prefs.registerObserver(`${prefix}.${key}`, fn, true) as any,
         );
       } catch (e) {
-        ztoolkit.log(
-          "[Bibliometero Focus Insights] pref observer failed",
-          key,
-          e,
-        );
+        ztoolkit.log("[BiblioLens Insights] pref observer failed", key, e);
       }
     };
     watch("hub.theme", () => {
@@ -197,7 +193,7 @@ export const InsightsHub = (() => {
         try {
           onNotify(event, type, ids || []);
         } catch (e) {
-          ztoolkit.log("[Bibliometero Focus Insights] notify error", e);
+          ztoolkit.log("[BiblioLens Insights] notify error", e);
         }
       },
     };
@@ -208,10 +204,7 @@ export const InsightsHub = (() => {
         "authorfocus-insights",
       );
     } catch (e) {
-      ztoolkit.log(
-        "[Bibliometero Focus Insights] notifier registration failed",
-        e,
-      );
+      ztoolkit.log("[BiblioLens Insights] notifier registration failed", e);
     }
   }
 
@@ -384,8 +377,8 @@ export const InsightsHub = (() => {
     const btn = doc.createXULElement("toolbarbutton") as any;
     btn.id = BUTTON_ID;
     btn.setAttribute("class", "zotero-tb-button authorfocus-insights-button");
-    btn.setAttribute("tooltiptext", "Bibliometero Focus");
-    btn.setAttribute("aria-label", "Bibliometero Focus");
+    btn.setAttribute("tooltiptext", "BiblioLens");
+    btn.setAttribute("aria-label", "BiblioLens");
     btn.style.listStyleImage = svgDataUri(HISTOGRAM_SVG);
     btn.addEventListener("command", () => toggleDock(win));
 
@@ -435,7 +428,7 @@ export const InsightsHub = (() => {
   function openIn(st: WinState, host: HostController, viewId?: string): void {
     const mount = host.open(st.win);
     if (!mount) {
-      ztoolkit.log("[Bibliometero Focus Insights] host open returned no mount");
+      ztoolkit.log("[BiblioLens Insights] host open returned no mount");
       return;
     }
     st.host = host;
@@ -508,10 +501,7 @@ export const InsightsHub = (() => {
     try {
       (win as any).Zotero_Tabs?.select?.("zotero-pane");
     } catch (e) {
-      ztoolkit.log(
-        "[Bibliometero Focus Insights] could not select the library tab",
-        e,
-      );
+      ztoolkit.log("[BiblioLens Insights] could not select the library tab", e);
     }
     openIn(st, dockHost, keepId);
   }
@@ -621,7 +611,7 @@ export const InsightsHub = (() => {
               "Author filter cleared. Your previous item list has been restored.";
         })
         .catch((error) => {
-          ztoolkit.log("[Bibliometero Focus] Clear filter failed", error);
+          ztoolkit.log("[BiblioLens] Clear filter failed", error);
           if (st.statusEl) {
             st.statusEl.textContent =
               "Could not restore the previous item list. Try selecting your collection again.";
@@ -836,7 +826,7 @@ export const InsightsHub = (() => {
     try {
       await mod.mount(viewHost, ctx);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Focus Insights] view mount failed", id, e);
+      ztoolkit.log("[BiblioLens Insights] view mount failed", id, e);
       if (token === st.activation && st.statusEl) {
         st.statusEl.textContent =
           "This view could not be drawn. Switch views or reopen the panel to try again.";
@@ -870,7 +860,7 @@ export const InsightsHub = (() => {
       try {
         st.current.destroy();
       } catch (e) {
-        ztoolkit.log("[Bibliometero Focus Insights] view destroy failed", e);
+        ztoolkit.log("[BiblioLens Insights] view destroy failed", e);
       }
       st.current = null;
     }
@@ -897,7 +887,7 @@ export const InsightsHub = (() => {
       const path = await saveExport(st.win, result);
       if (path) say(`Saved ${fmt.toUpperCase()} to ${path}`);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Focus Insights] export failed", fmt, e);
+      ztoolkit.log("[BiblioLens Insights] export failed", fmt, e);
       say(`Export failed: ${e instanceof Error ? e.message : String(e)}`, true);
     }
   }
@@ -926,7 +916,7 @@ export const InsightsHub = (() => {
       try {
         st.current?.onThemeChange?.();
       } catch (e) {
-        ztoolkit.log("[Bibliometero Focus Insights] onThemeChange failed", e);
+        ztoolkit.log("[BiblioLens Insights] onThemeChange failed", e);
       }
     });
 
@@ -941,10 +931,7 @@ export const InsightsHub = (() => {
           try {
             st.current?.onDataChange?.();
           } catch (e) {
-            ztoolkit.log(
-              "[Bibliometero Focus Insights] set onDataChange failed",
-              e,
-            );
+            ztoolkit.log("[BiblioLens Insights] set onDataChange failed", e);
           }
         }
       });
@@ -969,7 +956,7 @@ export const InsightsHub = (() => {
       onSelect.addListener(fn);
       st.selectUnsub = () => onSelect.removeListener?.(fn);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Focus Insights] library listener failed", e);
+      ztoolkit.log("[BiblioLens Insights] library listener failed", e);
     }
   }
 
@@ -1015,7 +1002,7 @@ export const InsightsHub = (() => {
     try {
       st.current.onResize?.(w, h);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Focus Insights] onResize failed", e);
+      ztoolkit.log("[BiblioLens Insights] onResize failed", e);
     }
   }
 
@@ -1055,7 +1042,7 @@ export const InsightsHub = (() => {
           updateSourceUI(st);
           st.current?.onDataChange?.();
         } catch (e) {
-          ztoolkit.log("[Bibliometero Focus Insights] onDataChange failed", e);
+          ztoolkit.log("[BiblioLens Insights] onDataChange failed", e);
         }
       }
     }, DATA_DEBOUNCE_MS);

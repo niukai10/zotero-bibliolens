@@ -1,6 +1,8 @@
 # Instructions for coding agents
 
-Zotero Bibliometero is a Zotero plugin (TypeScript, zotero-plugin-scaffold).
+Zotero BiblioLens is an independent fork of Zotero Bibliometero by josesiqueira
+(TypeScript, zotero-plugin-scaffold). Preserve upstream attribution and LICENSE;
+NOTICE.md records fork provenance and dated modifications.
 
 ## Every feature change updates the documentation in the same commit
 
@@ -30,3 +32,9 @@ npm run test:unit
 npm run build
 npm run docs:check
 ```
+
+## Release versioning
+
+The first BiblioLens release uses version `0.0.1` and an annotated `v0.0.1` tag
+on the final release commit. Only publish releases when the user requests it;
+keep the version, changelog, installation package and update manifest aligned.

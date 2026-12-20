@@ -35,10 +35,9 @@ const prefsXhtml = read("addon/content/preferences.xhtml");
 const viewsIndex = read("src/modules/insights/views/index.ts");
 const contextMenus = read("src/modules/insights/set/contextMenus.ts");
 
-const REPO = "https://github.com/josesiqueira/zotero-bibliometero";
-const PAGES_URL = "https://josesiqueira.github.io/zotero-bibliometero/";
+const REPO = "https://github.com/niukai10/zotero-bibliolens";
 const BADGE_JSON =
-  "https://raw.githubusercontent.com/josesiqueira/zotero-bibliometero/master/.github/badges/downloads.json";
+  "https://raw.githubusercontent.com/niukai10/zotero-bibliolens/master/.github/badges/downloads.json";
 
 const errors = [];
 const fail = (msg) => errors.push(msg);
@@ -200,6 +199,7 @@ const IMAGE_DIR = "docs/images";
 const imageNames = [
   ...views.map((v) => v.image),
   content.hero.image,
+  ...content.readmeFeatures.map((feature) => feature.image),
   ...content.firstUse.filter((s) => s.image).map((s) => s.image),
 ];
 for (const v of views)
@@ -225,7 +225,6 @@ const esc = (s) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-const mdCell = (s) => String(s).replace(/\|/g, "\\|");
 
 /** Light and dark screenshot; GitHub and browsers pick the one matching the reader's theme. */
 function picture(name, alt, base, attrs = "") {
@@ -236,13 +235,6 @@ function picture(name, alt, base, attrs = "") {
     "</picture>",
   ].join("\n");
 }
-
-/** The anchor GitHub gives a heading ("Author / paper" -> "author--paper"). */
-const slug = (s) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9 -]/g, "")
-    .replace(/ /g, "-");
 
 /** Install steps followed by the first-use steps, as one numbered list. */
 function startSteps() {
@@ -307,88 +299,22 @@ function mdToHtml(md) {
 // ---------------------------------------------------------------------------
 
 function readmeSections() {
-  const s = {};
-  const img = IMAGE_DIR;
-  s.hero = [
-    picture(content.hero.image, content.hero.alt, img),
-    "",
-    `<sub>${esc(content.hero.caption)}</sub>`,
-  ].join("\n");
-
-  s.intro = content.intro;
-
-  s.views = [
-    "| View | The question it answers |",
-    "|---|---|",
-    ...views.map(
-      (v) =>
-        `| [${mdCell(v.label)}](#${slug(v.label)}) | ${mdCell(v.question)} |`,
-    ),
-    "",
-    ...views.flatMap((v) => [
-      `### ${v.label}`,
-      "",
-      `**${v.question}** ${v.summary}`,
-      "",
-      picture(v.image, `${v.label} view: ${v.summary}`, img),
-      "",
-      "<details>",
-      "<summary>How to read it</summary>",
-      "",
-      ...v.details.map((d) => `- ${d}`),
-      "",
-      "</details>",
-      "",
-    ]),
-  ]
-    .join("\n")
-    .trimEnd();
-
-  s.panel = content.panel.map((p) => `- **${p.title}.** ${p.text}`).join("\n");
-
-  s.commands = [
-    "| Where | Command | What it does |",
-    "|---|---|---|",
-    ...content.commands.map(
-      (c) => `| ${mdCell(c.where)} | ${mdCell(c.label)} | ${mdCell(c.text)} |`,
-    ),
-  ].join("\n");
-
-  s.settings = [
-    `Open ${content.settings.where}.`,
-    "",
-    "| Setting | Choices | Default | What it does |",
-    "|---|---|---|---|",
-    ...settingRows().map(
-      (r) =>
-        `| ${mdCell(r.label)} | ${mdCell(r.choices.join(", "))} | ${mdCell(r.defLabel)} | ${mdCell(r.text)} |`,
-    ),
-  ].join("\n");
-
-  s.install = [
-    ...startSteps().flatMap((step, i) => {
-      const line = `${i + 1}. ${step.text.replace("the latest release", `[the latest release](${REPO}/releases/latest)`)}`;
-      return step.image
-        ? [
-            line,
-            "",
-            // Indented, so the picture belongs to the step and the list keeps going.
-            picture(step.image, step.alt || "", img, ' width="300"')
-              .split("\n")
-              .map((l) => `   ${l}`)
-              .join("\n"),
-            "",
-          ]
-        : [line];
-    }),
-    "",
-    content.installNote,
-    "",
-    `Full guide: <${PAGES_URL}>`,
-  ]
-    .join("\n")
-    .replace(/\n{3,}/g, "\n\n");
-  return s;
+  return {
+    views: content.readmeFeatures
+      .map((feature) =>
+        [
+          `### ${feature.title}`,
+          feature.text,
+          picture(feature.image, feature.alt, IMAGE_DIR),
+        ].join("\n\n"),
+      )
+      .join("\n\n"),
+    install: [
+      `1. Download [\`${pkg.name}.xpi\`](${REPO}/releases/latest) from **Releases**.`,
+      `2. In Zotero, open **Tools → Plugins** and drag the downloaded \`.xpi\` into the window.`,
+      `3. Click **BiblioLens** in the toolbar.`,
+    ].join("\n"),
+  };
 }
 
 function renderReadme(current) {
@@ -473,7 +399,7 @@ function renderSite() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zotero Bibliometero Focus</title>
+<title>Zotero BiblioLens</title>
 <meta name="description" content="${esc(pkg.description)}">
 <link rel="icon" href="icon-small.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -486,7 +412,7 @@ function renderSite() {
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="./"><img src="icon-small.svg" alt="" width="26" height="26">Bibliometero Focus</a>
+  <a class="brand" href="./"><img src="icon-small.svg" alt="" width="26" height="26">BiblioLens</a>
   <nav aria-label="Sections">
     <a href="#views">Views</a>
     <a href="#panel">The panel</a>
@@ -499,7 +425,7 @@ function renderSite() {
 <main id="main">
 <section class="hero">
   <div class="hero-text">
-    <h1>Zotero Bibliometero Focus</h1>
+    <h1>Zotero BiblioLens</h1>
     <p class="lede">${esc(content.tagline)}</p>
     <p>${esc(content.intro)}</p>
     <p class="actions">
@@ -566,8 +492,9 @@ ${install}
 </section>
 </main>
 <footer class="foot">
-  <p>Zotero Bibliometero Focus ${esc(pkg.version)} is free software under the <a href="${REPO}/blob/master/LICENSE">AGPL-3.0-or-later</a> license.
+  <p>Zotero BiblioLens ${esc(pkg.version)} is free software under the <a href="${REPO}/blob/master/LICENSE">AGPL-3.0-or-later</a> license.
   <a href="${REPO}">Source code</a>, <a href="${REPO}/issues">report a problem</a>.</p>
+  <p>Based on <a href="https://github.com/josesiqueira/zotero-bibliometero">Zotero Bibliometero</a> by <a href="https://github.com/josesiqueira">josesiqueira</a>. BiblioLens modifications are maintained by Kai Niu (niukai10). See <a href="${REPO}/blob/master/NOTICE.md">attribution and modification notices</a>.</p>
   <p>Zotero is a project of the Corporation for Digital Scholarship. This plugin is independent of it.</p>
 </footer>
 <script>window.BADGE_JSON = ${JSON.stringify(BADGE_JSON)};</script>

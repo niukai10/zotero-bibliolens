@@ -68,10 +68,7 @@ export class TabHost implements HostController {
     try {
       this.restoreHandler?.(win);
     } catch (e) {
-      ztoolkit.log(
-        "[Bibliometero Focus Insights] tab restore handler failed",
-        e,
-      );
+      ztoolkit.log("[BiblioLens Insights] tab restore handler failed", e);
     }
   }
 
@@ -84,7 +81,7 @@ export class TabHost implements HostController {
 
     const Tabs = (win as any).Zotero_Tabs;
     if (!Tabs || typeof Tabs.add !== "function") {
-      ztoolkit.log("[Bibliometero Focus Insights] Zotero_Tabs.add unavailable");
+      ztoolkit.log("[BiblioLens Insights] Zotero_Tabs.add unavailable");
       return null;
     }
 
@@ -102,14 +99,14 @@ export class TabHost implements HostController {
     try {
       result = Tabs.add({
         type: TAB_TYPE(),
-        title: "Bibliometero Focus",
+        title: "BiblioLens",
         select: true,
         // Zotero 9 reads tab.data.icon during select(); omitting throws.
         data: { icon: "" },
         onClose: () => this.onTabClosed(win),
       } as any);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Focus Insights] Tabs.add failed", e);
+      ztoolkit.log("[BiblioLens Insights] Tabs.add failed", e);
       return null;
     }
 
@@ -166,10 +163,7 @@ export class TabHost implements HostController {
     try {
       this.closedHandler?.(win);
     } catch (e) {
-      ztoolkit.log(
-        "[Bibliometero Focus Insights] tab closed handler failed",
-        e,
-      );
+      ztoolkit.log("[BiblioLens Insights] tab closed handler failed", e);
     }
   }
 

@@ -443,7 +443,7 @@ export class CompositionChart implements VizModule {
       fmt,
       {
         title: "Item types and collections",
-        caption: `${scope}: ${this.summary()}. ${longDate()}. Zotero Bibliometero Focus.`,
+        caption: `${scope}: ${this.summary()}. ${longDate()}. Zotero BiblioLens.`,
         name: "authorfocus-composition",
       },
       (root, w, h, theme) => this.draw(root, w, h, theme, false),

@@ -129,7 +129,7 @@ export abstract class NetworkViewBase<D> implements VizModule {
           return {
             title: t.title,
             name: t.name,
-            caption: `${scope}: ${what}. ${longDate()}. Zotero Bibliometero Focus.`,
+            caption: `${scope}: ${what}. ${longDate()}. Zotero BiblioLens.`,
           };
         },
       });

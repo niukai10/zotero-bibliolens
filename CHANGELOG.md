@@ -1,38 +1,40 @@
 # Changelog
 
-Changes to Zotero Bibliometero Focus and the original Bibliometero are documented in this file.
+BiblioLens uses its own version sequence starting at 0.0.1. The 0.0.3 and 0.0.2 sections below are inherited Bibliometero history, not BiblioLens releases.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-20
+
+First BiblioLens release, based on Zotero Bibliometero.
+
 ### Added
 
-- Filter papers shows only the selected author’s exact items in Zotero. Clear author filter restores the previous collection, search, tags, selection and scroll position.
-- Zotero Bibliometero Focus uses a separate plugin ID, preferences, menus, window elements and styles so it can coexist with Bibliometero.
-- The README and the website now show real screenshots of every view, with the question each view answers and how to read it.
-- The author and paper map lists "Item with no date" in its legend when some items have no year.
+- Author paper filtering from either network, with one-click restoration of the previous library view.
+- Co-author and author–paper networks, library statistics, curated sets and PNG/SVG export inherited from Bibliometero.
+- An independent plugin identity that can coexist with the original Bibliometero.
+- A short installation guide for the compiled XPI and illustrated feature descriptions.
+- Upstream attribution, modification notices and the AGPL license included in the installation package.
 
 ### Changed
 
-- Clear author filter now sits beside Filter papers in the toolbar and is enabled only while filtering. It remains available when switching views; the item-list banner shows only the author and paper count.
-- The author filter button is labelled Filter papers to save toolbar space; its tooltip still names the selected author.
-- The panel header groups view tabs and data source above a separate controls row, with author filtering and map tools on the left and export and maximize actions on the right. View tabs stay on one horizontally scrollable line; other controls wrap in narrow panels, and unavailable filter actions appear dimmed.
-- Network maps spread out to fill wide panels and keep clear of the legend, instead of forming a round cluster in the middle.
-- Chart axes end close to the largest value (for example at 15 for a maximum of 12, not at 20).
-- The item-types donut can grow larger in tall panels.
+- Renamed the earlier Bibliometero Focus build to Zotero BiblioLens and started an independent version sequence at 0.0.1.
+- Updated the repository, feedback and update links for BiblioLens.
+- Refined panel controls, network spacing, chart scales and legend labels.
 
 ### Fixed
 
-- The install manifest includes the required HTTPS update URL. The fork’s separate plugin ID prevents upstream updates from replacing it.
-- On narrow panels, view names stay on one scrollable line with scrollbar, trackpad and mouse-wheel access; switching views reveals the selected tab.
-- The source, export and restore buttons stay together when the panel header wraps.
-- One author written in several ways (compound surnames split differently, with or without "de", "da" or "van", or shortened) now counts as one person.
-- Restore always returns to the library tab, not to an open PDF.
-- Long names in a network legend end in an ellipsis instead of being cut mid-letter.
+- Cleaned up formatting and unused documentation helpers so the release passes CI checks.
+
+- Restoring an author filter returns to the library view and preserves the previous search, tags and selection.
+- View tabs remain accessible in narrow panels.
 
 ## [0.0.3] - 2026-11-03
+
+Upstream Bibliometero release.
 
 ### Added
 
@@ -74,6 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.0.2] - 2026-10-01
 
+Upstream Bibliometero release.
+
 First release.
 
 ### Added
@@ -89,6 +93,7 @@ First release.
 
 - No longer logs a "getSelectedLibraryID() was removed" error on every library lookup.
 
-[Unreleased]: https://github.com/josesiqueira/zotero-bibliometero/compare/v0.0.3...HEAD
+[Unreleased]: https://github.com/niukai10/zotero-bibliolens/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/niukai10/zotero-bibliolens/releases/tag/v0.0.1
 [0.0.3]: https://github.com/josesiqueira/zotero-bibliometero/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/josesiqueira/zotero-bibliometero/releases/tag/v0.0.2

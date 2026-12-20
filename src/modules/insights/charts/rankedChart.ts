@@ -206,7 +206,7 @@ export abstract class RankedChart implements VizModule {
       fmt,
       {
         title: this.label,
-        caption: `${scope}: ${this.data?.summary ?? ""}. ${longDate()}. Zotero Bibliometero Focus.`,
+        caption: `${scope}: ${this.data?.summary ?? ""}. ${longDate()}. Zotero BiblioLens.`,
         name: `authorfocus-${this.id}`,
       },
       (root, w, h, theme) => {

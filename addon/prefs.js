@@ -1,4 +1,4 @@
-// Default preferences for Zotero Bibliometero Focus.
+// Default preferences for Zotero BiblioLens.
 // The scaffold prepends the prefs prefix (extensions.zotero.zoteroauthorfocus.) to each key.
 
 // Insights hub.

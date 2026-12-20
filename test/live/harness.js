@@ -1,5 +1,5 @@
 /*
- * Zotero Bibliometero Focus — live test harness.
+ * Zotero BiblioLens — live test harness.
  *
  * Runs INSIDE the running Zotero chrome process against the installed plugin.
  * Execute the entire contents of this file via the MCP bridge
@@ -548,7 +548,7 @@ await acheck("PNG figures are 2400 x 1440", async () => {
 
 check("Settings pane registered", () => {
   const ok = Zotero.PreferencePanes.pluginPanes.some((p) => p.pluginID === ID);
-  assert(ok, "no Bibliometero Focus pane in Zotero Settings");
+  assert(ok, "no BiblioLens pane in Zotero Settings");
   return "registered";
 });
 

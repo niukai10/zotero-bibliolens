@@ -1,10 +1,10 @@
 {
-  "name": "zotero-bibliometero-focus",
+  "name": "zotero-bibliolens",
   "type": "module",
-  "version": "0.0.3",
-  "description": "Independent Bibliometero fork with exact author paper filtering and interactive library visualizations.",
+  "version": "0.0.1",
+  "description": "Author networks, library insights and exact author paper filtering for Zotero. An independent fork of Zotero Bibliometero.",
   "config": {
-    "addonName": "Zotero Bibliometero Focus",
+    "addonName": "Zotero BiblioLens",
     "addonID": "zotero-author-focus@cncl.local",
     "addonRef": "zoteroauthorfocus",
     "addonInstance": "ZoteroAuthorFocus",
@@ -12,13 +12,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/josesiqueira/zotero-bibliometero.git"
+    "url": "git+https://github.com/niukai10/zotero-bibliolens.git"
   },
-  "author": "josesiqueira",
+  "author": "Kai Niu (niukai10)",
   "bugs": {
-    "url": "https://github.com/josesiqueira/zotero-bibliometero/issues"
+    "url": "https://github.com/niukai10/zotero-bibliolens/issues"
   },
-  "homepage": "https://josesiqueira.github.io/zotero-bibliometero/",
+  "homepage": "https://github.com/niukai10/zotero-bibliolens#readme",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "start": "zotero-plugin serve",
@@ -62,5 +62,11 @@
         }
       }
     ]
-  }
+  },
+  "contributors": [
+    {
+      "name": "josesiqueira",
+      "url": "https://github.com/josesiqueira"
+    }
+  ]
 }

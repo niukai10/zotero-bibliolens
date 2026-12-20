@@ -260,7 +260,7 @@ export class SetView implements VizModule {
     hint.textContent =
       "A curated set is a hand-picked group of items that every view can focus on. " +
       "Select items in your library and click Add current selection, or right-click " +
-      "items or a collection and choose Add to Bibliometero Focus curated set.";
+      "items or a collection and choose Add to BiblioLens curated set.";
     hint.style.fontSize = "12px";
     hint.style.lineHeight = "1.5";
     hint.style.maxWidth = "360px";

@@ -2,18 +2,18 @@
 
 ## Keeping the documentation in sync
 
-The README, the [website](https://josesiqueira.github.io/zotero-bibliometero/)
+The README, the [website](https://niukai10.github.io/zotero-bibliolens/)
 and the view tooltips inside the plugin are generated from a few source files.
 Edit the source, never the generated text.
 
-| You changed                                                | Edit this file                                                                           |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| A view: added, removed, renamed, or it behaves differently | `src/modules/insights/views/catalog.json` (the plugin reads its labels and tooltips too) |
-| The panel (dock, Maximize, source switch, export, refresh) | `docs/content.json`, `panel`                                                             |
-| A right-click command                                      | `docs/content.json`, `commands`                                                          |
-| A setting in `addon/prefs.js` or the Settings pane         | `docs/content.json`, `settings` (internal prefs go in `settings.internal`)               |
-| Install steps, tagline, intro                              | `docs/content.json`                                                                      |
-| Anything a user can notice                                 | `CHANGELOG.md`, under `## [Unreleased]`                                                  |
+| You changed                                                                  | Edit this file                                                                           |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| A view: added, removed, renamed, or it behaves differently                   | `src/modules/insights/views/catalog.json` (the plugin reads its labels and tooltips too) |
+| The panel (dock, Maximize, source switch, export, refresh)                   | `docs/content.json`, `panel`                                                             |
+| A right-click command                                                        | `docs/content.json`, `commands`                                                          |
+| A setting in `addon/prefs.js` or the Settings pane                           | `docs/content.json`, `settings` (internal prefs go in `settings.internal`)               |
+| Install steps, README feature screenshots (`readmeFeatures`), tagline, intro | `docs/content.json`                                                                      |
+| Anything a user can notice                                                   | `CHANGELOG.md`, under `## [Unreleased]`                                                  |
 
 Then run:
 
@@ -64,3 +64,29 @@ The `pages` workflow rebuilds and deploys the website on every push to
 3. Build with `npm run build`, test the `.xpi` in Zotero, tag `vx.y.z`, and
    publish the release with the `.xpi` attached. Paste the changelog section
    as the release notes.
+
+## Fork identity and upstream
+
+BiblioLens is maintained at https://github.com/niukai10/zotero-bibliolens.
+The original project is https://github.com/josesiqueira/zotero-bibliometero by
+josesiqueira. Preserve `LICENSE`, `NOTICE.md`, original attribution and the
+inherited Git history when publishing. Record user-visible changes and their
+dates in the changelog. Source distributed alongside an XPI must match that
+build, including the lockfile and build instructions.
+
+The existing `master` branch is used by the documentation workflow. Enable
+GitHub Pages with GitHub Actions before expecting the documentation URL to work.
+The internal plugin ID and preferences namespace are retained from the earlier
+local build to preserve upgrade compatibility.
+
+The HTTPS update URL belongs to BiblioLens. Until a matching `update.json` is
+published as an asset on the `release` tag, use manual installation. When
+publishing updates, use the retained plugin ID in that manifest and point its
+XPI URL to the corresponding BiblioLens release, not an upstream binary.
+The build writes `.scaffold/build/update.json` with the matching package URL;
+upload it to the `release` tag after publishing the versioned XPI release.
+The XPI also includes `LICENSE` and `NOTICE.md`.
+
+The first BiblioLens release uses version `0.0.1`. When committing this release,
+create an annotated `v0.0.1` tag on the final release commit. Preserve the inherited
+upstream tags; they describe Bibliometero releases, not BiblioLens releases.

@@ -2,7 +2,7 @@ import { insightsSet } from "./store";
 import { paneLibraryID } from "../data/extract";
 
 /**
- * Right-click context menus for the Bibliometero Focus curated set.
+ * Right-click context menus for the BiblioLens curated set.
  *
  * Two injected menu items, both driven by the live selection at popup time:
  *
@@ -29,9 +29,9 @@ const COLLECTION_MENU_ID = "zotero-collectionmenu";
 const ITEM_TOGGLE_ID = "authorfocus-set-toggle";
 const COLLECTION_ADD_ID = "authorfocus-set-collection";
 
-const LABEL_ADD = "Add to Bibliometero Focus curated set";
-const LABEL_REMOVE = "Remove from Bibliometero Focus curated set";
-const LABEL_ADD_COLLECTION = "Add collection to Bibliometero Focus curated set";
+const LABEL_ADD = "Add to BiblioLens curated set";
+const LABEL_REMOVE = "Remove from BiblioLens curated set";
+const LABEL_ADD_COLLECTION = "Add collection to BiblioLens curated set";
 
 type AnyWindow = Window & typeof globalThis & { ZoteroPane?: any };
 
@@ -47,7 +47,7 @@ const states = new WeakMap<Window, WindowState>();
 
 function log(...args: unknown[]): void {
   try {
-    ztoolkit.log("[Bibliometero Focus Insights] contextMenus", ...args);
+    ztoolkit.log("[BiblioLens Insights] contextMenus", ...args);
   } catch {
     /* logging must never throw */
   }

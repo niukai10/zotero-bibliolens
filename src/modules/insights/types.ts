@@ -1,5 +1,5 @@
 /**
- * Bibliometero Focus Insights — FROZEN CONTRACT.
+ * BiblioLens Insights — FROZEN CONTRACT.
  *
  * Every view and the hub compile against these types. Do not change a signature
  * without updating doc/INSIGHTS_PLAN.md and every implementor. New optional fields

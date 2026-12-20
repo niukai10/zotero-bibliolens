@@ -106,10 +106,7 @@ export class DockHost implements HostController {
     try {
       this.maximizeHandler?.(win);
     } catch (e) {
-      ztoolkit.log(
-        "[Bibliometero Focus Insights] dock maximize handler failed",
-        e,
-      );
+      ztoolkit.log("[BiblioLens Insights] dock maximize handler failed", e);
     }
   }
 
@@ -126,7 +123,7 @@ export class DockHost implements HostController {
     const itemsPane = doc.getElementById(ITEMS_PANE_ID) as HTMLElement | null;
     if (!container || !itemsPane) {
       ztoolkit.log(
-        "[Bibliometero Focus Insights] dock target not found",
+        "[BiblioLens Insights] dock target not found",
         CONTAINER_ID,
         ITEMS_PANE_ID,
       );
@@ -190,7 +187,7 @@ export class DockHost implements HostController {
 
       this.wireDrag(st);
     } catch (e) {
-      ztoolkit.log("[Bibliometero Focus Insights] dock open failed", e);
+      ztoolkit.log("[BiblioLens Insights] dock open failed", e);
       this.close(win);
       return null;
     }

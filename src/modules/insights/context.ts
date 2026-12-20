@@ -105,7 +105,7 @@ async function revealItem(
     await zp?.collectionsView?.selectLibrary?.(item.libraryID);
     await zp?.selectItem?.(itemId);
   } catch (e) {
-    ztoolkit.log("[Bibliometero Focus Insights] revealItem retry failed", e);
+    ztoolkit.log("[BiblioLens Insights] revealItem retry failed", e);
   }
   return item;
 }
@@ -116,15 +116,13 @@ function openItemIn(win: _ZoteroTypes.MainWindow, itemId: number): void {
     .then((item) => {
       if (item) (win as any).ZoteroPane?.viewItems?.([item]);
     })
-    .catch((e) =>
-      ztoolkit.log("[Bibliometero Focus Insights] openItem failed", e),
-    );
+    .catch((e) => ztoolkit.log("[BiblioLens Insights] openItem failed", e));
 }
 
 /** Select an item in the tree without opening its reader. */
 function selectItemIn(win: _ZoteroTypes.MainWindow, itemId: number): void {
   revealItem(win, itemId).catch((e) =>
-    ztoolkit.log("[Bibliometero Focus Insights] selectItem failed", e),
+    ztoolkit.log("[BiblioLens Insights] selectItem failed", e),
   );
 }
 
@@ -164,7 +162,7 @@ async function showItemsIn(
     if (typeof zp?.selectItems === "function") await zp.selectItems(ids);
     else if (typeof zp?.selectItem === "function") await zp.selectItem(ids[0]);
   } catch (e) {
-    ztoolkit.log("[Bibliometero Focus Insights] showItems failed", e);
+    ztoolkit.log("[BiblioLens Insights] showItems failed", e);
     return 0;
   }
   try {
@@ -191,7 +189,7 @@ async function openCollectionIn(
       await cv.selectByID("C" + collectionID);
     }
   } catch (e) {
-    ztoolkit.log("[Bibliometero Focus Insights] openCollection failed", e);
+    ztoolkit.log("[BiblioLens Insights] openCollection failed", e);
   }
 }
 
@@ -239,7 +237,7 @@ export function buildContext(deps: ContextDeps): VizContext {
           ),
         )
         .catch((e) => {
-          ztoolkit.log("[Bibliometero Focus] Filter failed", e);
+          ztoolkit.log("[BiblioLens] Filter failed", e);
           setStatus(`Could not filter papers by ${author}: ${String(e)}`, {
             warn: true,
           });

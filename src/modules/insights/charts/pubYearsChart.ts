@@ -336,7 +336,7 @@ export class PubYearsChart implements VizModule {
       fmt,
       {
         title: "Publications per year",
-        caption: `${scope}: ${this.summary()}. ${longDate()}. Zotero Bibliometero Focus.`,
+        caption: `${scope}: ${this.summary()}. ${longDate()}. Zotero BiblioLens.`,
         name: "authorfocus-publications-per-year",
       },
       (root, w, h, theme) => this.draw(root, w, h, theme, false),

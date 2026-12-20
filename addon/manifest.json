@@ -14,7 +14,7 @@
       "id": "__addonID__",
       "strict_min_version": "6.999",
       "strict_max_version": "10.*",
-      "update_url": "https://github.com/josesiqueira/zotero-bibliometero/releases/download/release/update.json"
+      "update_url": "https://github.com/niukai10/zotero-bibliolens/releases/download/release/update.json"
     }
   }
 }

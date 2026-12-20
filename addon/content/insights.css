@@ -1,5 +1,5 @@
 /*
- * insights.css - chrome for the Bibliometero Focus "Insights" shell.
+ * insights.css - chrome for the BiblioLens "Insights" shell.
  *
  * Injected at runtime by InsightsHub.registerWindow via a <link>. The shell now
  * lives in one of two hosts: a resizable bottom DOCK inside the library view

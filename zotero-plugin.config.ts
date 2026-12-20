@@ -7,14 +7,16 @@ export default defineConfig({
   name: pkg.config.addonName,
   id: pkg.config.addonID,
   namespace: pkg.config.addonRef,
+  xpiName: pkg.name,
   updateURL:
-    "https://github.com/josesiqueira/zotero-bibliometero/releases/download/release/update.json",
-  xpiDownloadLink: "",
+    "https://github.com/niukai10/zotero-bibliolens/releases/download/release/update.json",
+  xpiDownloadLink:
+    "https://github.com/niukai10/zotero-bibliolens/releases/download/v{{version}}/{{xpiName}}.xpi",
 
   build: {
-    // Zotero requires an HTTPS update URL; the separate ID isolates this fork.
+    // Retain the independent fork ID so existing local installations can upgrade.
     makeManifest: { enable: false },
-    assets: ["addon/**/*.*"],
+    assets: ["addon/**/*.*", "LICENSE", "NOTICE.md"],
     define: {
       ...pkg.config,
       author: pkg.author,

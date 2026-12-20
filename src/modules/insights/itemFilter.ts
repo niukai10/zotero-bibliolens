@@ -217,14 +217,14 @@ export class AuthorItemFilter {
     bar.style.cssText =
       "display:flex;align-items:center;gap:12px;padding:6px 10px;flex-shrink:0;background:var(--material-toolbar,Canvas);color:var(--fill-primary,CanvasText);border-bottom:1px solid GrayText;font:menu";
     const label = doc.createElementNS("http://www.w3.org/1999/xhtml", "span");
-    label.textContent = `Bibliometero Focus: ${author} · ${count} papers`;
+    label.textContent = `BiblioLens: ${author} · ${count} papers`;
     bar.append(label);
     anchor.parentElement.insertBefore(bar, anchor);
     this.banner = bar;
   }
 
   private log(error: unknown): void {
-    ztoolkit.log("[Bibliometero Focus] Item filter failed", error);
+    ztoolkit.log("[BiblioLens] Item filter failed", error);
   }
 }
 
@@ -246,5 +246,5 @@ export async function clearAuthorItemFilter(
   await filters
     .get(win)
     ?.clear()
-    .catch((e) => ztoolkit.log("[Bibliometero Focus] Restore failed", e));
+    .catch((e) => ztoolkit.log("[BiblioLens] Restore failed", e));
 }
